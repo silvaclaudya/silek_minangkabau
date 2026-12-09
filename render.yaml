@@ -1,0 +1,13 @@
+﻿services:
+  - type: web
+    name: silek-minangkabau
+    runtime: python
+    plan: free
+    buildCommand: "echo tidak ada dependensi"
+    startCommand: python server.py --host 0.0.0.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: SILEK_ALLOWED_ORIGINS
+        value: https://silvaclaudya.github.io
+      - key: SILEK_TRUST_PROXY
+        value: "1"

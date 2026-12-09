@@ -1,21 +1,24 @@
 /**
- * Saran & Masukan: tombol melayang, formulir pengunjung, dan kotak masuk admin.
- * Data disimpan oleh server.py (SQLite). Tidak ada penyimpanan tiruan di browser.
+ * Saran & Masukan: tombol melayang, formulir pengunjung, dan kartu pesan waktu nyata.
+ *
+ * - Tidak ada login. Siapa pun bisa mengirim.
+ * - Pesan dikirim ke server.py (disimpan di database), lalu server menyiarkannya lewat Server-Sent Events
+ *   ke semua pengunjung yang sedang membuka website. Pesan yang gagal tersimpan tidak pernah ditampilkan.
+ * - Kartu pesan muncul bergantian di atas tombol, lalu menghilang perlahan.
  */
 (function () {
   "use strict";
   const BASE = ((window.SILEK_CONFIG && window.SILEK_CONFIG.apiBase) || "").replace(/\/+$/, "");
   const OFFLINE = location.protocol === "file:" && !BASE;
   const MAX = 2000;
+  const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ICON = {
     chat: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 10h8M8.5 13.5h5"/></svg>',
-    close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
-    empty: '<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>'
+    close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
   };
 
-  let isAdmin = false, unread = 0, items = [], root, fab, panel, body, title, backBtn;
+  let root, fab, panel, body, title, live;
 
   /* Elemen dibuat dengan textContent agar isi pesan pengunjung tidak pernah dijalankan sebagai HTML. */
   function el(tag, attrs, children) {
@@ -31,7 +34,7 @@
   }
 
   async function api(path, payload) {
-    const opts = { credentials: "same-origin", headers: { Accept: "application/json" } };
+    const opts = { headers: { Accept: "application/json" } };
     if (payload !== undefined) {
       opts.method = "POST";
       opts.headers["Content-Type"] = "application/json";
@@ -41,9 +44,9 @@
     try {
       res = await fetch(BASE + path, opts);
       data = await res.json();
-    } catch (_) { /* server mati atau bukan server.py */ }
+    } catch (_) { /* server mati, tertidur, atau koneksi terputus */ }
     if (!res || !data) {
-      const e = new Error("Kami tidak bisa menghubungi server, jadi pesan Anda belum tersimpan. Coba lagi sebentar lagi.");
+      const e = new Error("Kami tidak bisa menghubungi server, jadi pesan Anda belum tersimpan. Periksa koneksi internet Anda lalu coba lagi.");
       e.status = res ? res.status : 0;
       throw e;
     }
@@ -55,28 +58,152 @@
     return data;
   }
 
-  const fmtDate = (iso) => {
-    const d = new Date(iso);
-    if (isNaN(d)) return iso;
-    return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+  /* ------------------------------------------------------------ status sambungan */
+  // "memeriksa" | "online" | "menyambung" | "offline" | "statis" (situs ini tidak punya server)
+  let conn = OFFLINE ? "statis" : "memeriksa";
+  const connListeners = new Set();
+  function setConn(next) { if (conn !== next) { conn = next; connListeners.forEach((f) => f(next)); } }
+  const CONN_TEXT = {
+    memeriksa: "Menyambungkan...",
+    online: "Tersambung langsung",
+    menyambung: "Sambungan terputus, menyambung ulang...",
+    offline: "Server belum bisa dihubungi, mencoba lagi...",
+    statis: "Belum tersambung ke server"
   };
 
-  function setBadge() {
-    const b = fab.querySelector(".fb-fab__badge");
-    b.hidden = !(isAdmin && unread > 0);
-    b.textContent = unread > 99 ? "99+" : String(unread);
-    fab.setAttribute("aria-label", isAdmin ? "Saran & Masukan, buka daftar masukan (admin)" : "Saran & Masukan");
+  /* ------------------------------------------------------------ kartu pesan waktu nyata */
+  const queue = [];
+  const seen = new Set();
+  let showing = false, paused = false, lastId = 0;
+  const STALE = 90 * 1000;  // pesan yang menunggu lebih lama dari ini tidak lagi ditampilkan
+
+  function enqueue(item) {
+    if (!item || typeof item.id !== "number" || seen.has(item.id)) return;
+    seen.add(item.id);
+    lastId = Math.max(lastId, item.id);
+    queue.push({ item, at: Date.now() });
+    while (queue.length > 15) queue.shift();
+    pump();
   }
 
-  function show(view, heading, back) {
+  function card(item) {
+    const name = (item.name || "").trim() || "Pengunjung";
+    const msg = String(item.message || "");
+    return el("div", { class: "fb-live__card", role: "status" }, [
+      el("div", { class: "fb-live__top" }, [
+        el("span", { class: "fb-live__avatar", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }),
+        el("b", { class: "fb-live__name", text: name }),
+        el("span", { class: "fb-tag", text: item.category })
+      ]),
+      el("p", { class: "fb-live__msg", text: msg })
+    ]);
+  }
+
+  function pump() {
+    if (showing || paused || !live) return;
+    let next = queue.shift();
+    while (next && Date.now() - next.at > STALE) next = queue.shift();
+    if (!next) return;
+    showing = true;
+    const node = card(next.item);
+    live.appendChild(node);
+    void node.offsetWidth;                        // memulai animasi masuk dari keadaan awal
+    node.classList.add("is-in");
+
+    // lama tampil menyesuaikan panjang pesan agar sempat dibaca
+    const hold = Math.min(12000, Math.max(5000, 1800 + String(next.item.message || "").length * 55));
+    let timer = null, done = false;
+    const leave = () => {
+      if (done) return; done = true;
+      clearTimeout(timer);
+      node.classList.remove("is-in");
+      node.classList.add("is-out");
+      setTimeout(() => { node.remove(); setTimeout(() => { showing = false; pump(); }, 350); }, REDUCED ? 80 : 650);
+    };
+    const arm = (ms) => { clearTimeout(timer); timer = setTimeout(leave, ms); };
+    node._leave = leave;
+    arm(hold);
+    node.addEventListener("pointerenter", () => clearTimeout(timer));   // sedang dibaca: jangan hilang dulu
+    node.addEventListener("pointerleave", () => { if (!done) arm(2500); });
+    node.addEventListener("click", leave);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    if (value) { // saat formulir terbuka, kartu yang sedang tampil dilepas agar tidak menutupi panel
+      const cur = live && live.querySelector(".fb-live__card");
+      if (cur && cur._leave) cur._leave();
+    } else pump();
+  }
+
+  /* ------------------------------------------------------------ sambungan waktu nyata (SSE) */
+  let es = null, retryTimer = null, retryMs = 4000, hiddenTimer = null;
+
+  function closeStream() { if (es) { es.close(); es = null; } }
+
+  async function backendAlive() {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const t = ctl && setTimeout(() => ctl.abort(), 9000);
+    try {
+      const res = await fetch(BASE + "/api/health", { cache: "no-store", signal: ctl ? ctl.signal : undefined });
+      const data = await res.json();
+      return !!(data && data.ok === true && data.realtime);
+    } catch (_) { return false; } finally { if (t) clearTimeout(t); }
+  }
+
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(connect, retryMs);
+    retryMs = Math.min(retryMs * 2, 60000);
+  }
+
+  async function connect() {
+    if (OFFLINE || es || document.hidden) return;
+    if (!(await backendAlive())) {
+      // tanpa alamat server yang diisi di config.js, situs statis tidak akan pernah punya server: berhenti mencoba
+      if (!BASE && location.protocol !== "file:" && conn === "memeriksa") { setConn("statis"); return; }
+      setConn(conn === "online" || conn === "menyambung" ? "menyambung" : "offline");
+      scheduleRetry();
+      return;
+    }
+    const url = BASE + "/api/feedback/stream" + (lastId ? "?last=" + lastId : "");
+    try { es = new EventSource(url); } catch (_) { setConn("offline"); scheduleRetry(); return; }
+    es.addEventListener("feedback", (e) => { try { enqueue(JSON.parse(e.data)); } catch (_) { /* abaikan data rusak */ } });
+    es.onopen = () => { retryMs = 4000; setConn("online"); };
+    es.onerror = () => {
+      if (!es) return;
+      if (es.readyState === 2) {                 // ditutup permanen oleh browser (mis. server menolak): sambung ulang manual
+        closeStream(); setConn("menyambung"); scheduleRetry();
+      } else setConn("menyambung");              // browser menyambung ulang sendiri dan mengirim ulang pesan yang terlewat
+    };
+  }
+
+  // tab yang lama tersembunyi melepas sambungannya agar server tidak penuh, lalu menyambung lagi saat dibuka
+  document.addEventListener("visibilitychange", () => {
+    clearTimeout(hiddenTimer);
+    if (document.hidden) hiddenTimer = setTimeout(() => { closeStream(); clearTimeout(retryTimer); }, 60000);
+    else if (!OFFLINE && conn !== "statis") { retryMs = 1500; connect(); }
+  });
+  window.addEventListener("online", () => { if (!OFFLINE && conn !== "statis") { clearTimeout(retryTimer); retryMs = 1500; connect(); } });
+
+  /* ------------------------------------------------------------ tampilan panel */
+  function show(view, heading) {
     title.textContent = heading;
-    backBtn.hidden = !back;
-    backBtn.onclick = back || null;
     body.replaceChildren(view);
     body.scrollTop = 0;
   }
 
-  /* ------------------------------------------------------------ formulir pengunjung */
+  function connLine() {
+    const dot = el("span", { class: "fb-conn__dot", "aria-hidden": "true" });
+    const text = el("span", {});
+    const line = el("p", { class: "fb-conn", role: "status" }, [dot, text]);
+    const apply = (c) => { line.dataset.state = c; text.textContent = CONN_TEXT[c]; };
+    apply(conn);
+    connListeners.add(apply);
+    line._off = () => connListeners.delete(apply);
+    return line;
+  }
+
   function formView() {
     const name = el("input", { type: "text", id: "fb-name", maxlength: "80", autocomplete: "name", placeholder: "Boleh tidak diisi" });
     const cat = el("select", { id: "fb-cat", required: true },
@@ -85,19 +212,29 @@
     const count = el("span", { class: "fb-count", text: "0 / " + MAX });
     const trap = el("input", { type: "text", name: "website", class: "fb-trap", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
     const status = el("p", { class: "fb-status", role: "alert" });
-    const send = el("button", { type: "submit", class: "btn btn--primary fb-submit", text: "Kirim", disabled: OFFLINE });
+    const send = el("button", { type: "submit", class: "btn btn--primary fb-submit", text: "Kirim", disabled: conn === "statis" });
     status.hidden = true;
     msg.addEventListener("input", () => { count.textContent = msg.value.length + " / " + MAX; });
 
     const say = (text) => { status.textContent = text; status.hidden = !text; };
+    const line = connLine();
     const form = el("form", { class: "fb-form", novalidate: true }, [
-      el("p", { class: "fb-intro", text: "Punya kritik, saran, atau menemukan yang keliru? Tuliskan di sini agar website Silek Minangkabau bisa kami benahi." }),
+      el("p", { class: "fb-intro", text: "Punya kritik, saran, atau menemukan yang keliru? Pesan yang terkirim akan tampil sebentar di layar semua pengunjung yang sedang membuka website ini. Jangan menulis data pribadi." }),
       el("label", { for: "fb-name" }, ["Nama ", el("small", { text: "(opsional)" })]), name,
       el("label", { for: "fb-cat", text: "Kategori masukan" }), cat,
-      el("label", { for: "fb-msg" }, ["Pesan ", el("small", { text: "(wajib diisi)" })]), msg, count, trap, status, send,
-      el("button", { type: "button", class: "fb-link", text: isAdmin ? "Lihat daftar masukan" : "Masuk sebagai admin", onclick: () => (isAdmin ? openInbox() : loginView()) })
+      el("label", { for: "fb-msg" }, ["Pesan ", el("small", { text: "(wajib diisi)" })]), msg, count, trap, status, send, line
     ]);
-    if (OFFLINE) say("Masukan belum bisa disimpan karena halaman ini dibuka langsung dari berkas. Jalankan “Jalankan Website.bat”, lalu buka http://localhost:8000");
+    const applyState = (c) => {
+      if (c === "statis") {
+        send.disabled = true;
+        say(OFFLINE
+          ? "Masukan belum bisa dikirim karena halaman ini dibuka langsung dari berkas. Jalankan “Jalankan Website.bat”, lalu buka http://localhost:8000"
+          : "Fitur ini belum tersambung ke server, jadi pesan belum bisa dikirim. Pengelola website perlu menyambungkannya dulu.");
+      }
+    };
+    applyState(conn);
+    connListeners.add(applyState);
+    form._off = () => { connListeners.delete(applyState); line._off(); };
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -105,9 +242,10 @@
       msg.removeAttribute("aria-invalid");
       say(""); send.disabled = true; send.textContent = "Mengirim...";
       try {
-        await api("/api/feedback", { name: name.value, category: cat.value, message: msg.value, page: location.pathname.split("/").pop() || "index.html", website: trap.value });
-        if (isAdmin) { unread += 1; setBadge(); }
-        successView();
+        const res = await api("/api/feedback", { name: name.value, category: cat.value, message: msg.value, page: location.pathname.split("/").pop() || "index.html", website: trap.value });
+        if (res.shown && res.item) enqueue(res.item);   // hanya setelah server memastikan pesan tersimpan
+        form._off();
+        successView(!!res.shown);
       } catch (err) {
         say(err.message);               // isian tetap ada agar bisa dikirim ulang
         send.disabled = false; send.textContent = "Kirim";
@@ -116,94 +254,17 @@
     show(form, "Saran & Masukan");
   }
 
-  function successView() {
+  function successView(shown) {
     show(el("div", { class: "fb-center" }, [
       el("div", { class: "fb-check", text: "✓", "aria-hidden": "true" }),
       el("h4", { text: "Terima kasih!" }),
-      el("p", { text: "Pesan Anda sudah tersimpan. Pengelola website akan membacanya." }),
-      el("button", { type: "button", class: "btn btn--outline btn--sm", text: "Tulis masukan lagi", onclick: formView })
+      el("p", { text: shown ? "Pesan Anda sudah tersimpan dan sebentar lagi tampil di atas tombol ini." : "Pesan Anda sudah tersimpan. Karena memuat tautan, pesan tidak ditampilkan di layar pengunjung lain." }),
+      el("button", { type: "button", class: "btn btn--outline btn--sm", text: "Tulis masukan lagi", onclick: () => { clearTimeout(autoClose); formView(); } })
     ]), "Saran & Masukan");
+    clearTimeout(autoClose);
+    autoClose = setTimeout(() => { if (isOpen()) close(false); }, 2200);
   }
-
-  /* ------------------------------------------------------------ admin */
-  function loginView() {
-    const pw = el("input", { type: "password", id: "fb-pw", autocomplete: "current-password", required: true });
-    const status = el("p", { class: "fb-status", role: "alert" });
-    status.hidden = true;
-    const btn = el("button", { type: "submit", class: "btn btn--primary fb-submit", text: "Masuk", disabled: OFFLINE });
-    const form = el("form", { class: "fb-form" }, [
-      el("p", { class: "fb-intro", text: "Bagian ini untuk pengelola. Isi kata sandi admin untuk membaca pesan dari pengunjung." }),
-      el("label", { for: "fb-pw", text: "Kata sandi admin" }), pw, status, btn
-    ]);
-    if (OFFLINE) { status.textContent = "Jalankan dulu “Jalankan Website.bat”, kemudian buka http://localhost:8000"; status.hidden = false; }
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      btn.disabled = true;
-      try {
-        await api("/api/admin/login", { password: pw.value });
-        isAdmin = true;
-        await openInbox();
-      } catch (err) {
-        status.textContent = err.message; status.hidden = false; btn.disabled = false; pw.select();
-      }
-    });
-    show(form, "Masuk Admin", formView);
-    pw.focus();
-  }
-
-  function expired() { isAdmin = false; unread = 0; setBadge(); loginView(); }
-
-  async function openInbox() {
-    show(el("p", { class: "fb-center", text: "Memuat masukan..." }), "Masukan Pengunjung");
-    try {
-      items = (await api("/api/admin/feedback")).items;
-      unread = items.filter((i) => !i.is_read).length;
-      setBadge();
-      listView();
-    } catch (err) {
-      if (err.status === 401) return expired();
-      show(el("div", { class: "fb-center" }, [el("p", { text: err.message }), el("button", { type: "button", class: "btn btn--outline btn--sm", text: "Coba lagi", onclick: openInbox })]), "Masukan Pengunjung");
-    }
-  }
-
-  function listView() {
-    const bar = el("div", { class: "fb-bar" }, [
-      el("span", { text: items.length + " masukan · " + unread + " belum dibaca" }),
-      el("button", { type: "button", class: "fb-link", text: "Muat ulang", onclick: openInbox })
-    ]);
-    const content = items.length
-      ? el("ul", { class: "fb-list" }, items.map((it) => el("li", {}, [
-          el("button", { type: "button", class: "fb-item" + (it.is_read ? "" : " is-unread"), onclick: () => detailView(it) }, [
-            el("span", { class: "fb-item__top" }, [el("b", { text: it.name || "Anonim" }), el("span", { class: "fb-tag", text: it.category })]),
-            el("span", { class: "fb-item__snippet", text: it.message }),
-            el("time", { datetime: it.created_at, text: (it.is_read ? "" : "Baru · ") + fmtDate(it.created_at) })
-          ])
-        ])))
-      : el("div", { class: "fb-center fb-empty" }, [el("span", { html: ICON.empty }), el("h4", { text: "Belum ada masukan" }), el("p", { text: "Begitu ada pengunjung yang menulis, pesannya muncul di sini." })]);
-
-    const foot = el("div", { class: "fb-foot" }, [
-      el("button", { type: "button", class: "fb-link", text: "Buka formulir", onclick: formView }),
-      el("button", { type: "button", class: "fb-link", text: "Keluar admin", onclick: async () => {
-        try { await api("/api/admin/logout", {}); } catch (err) { body.prepend(el("p", { class: "fb-status", role: "alert", text: "Gagal keluar: " + err.message })); return; }
-        isAdmin = false; unread = 0; items = []; setBadge(); formView();
-      } })
-    ]);
-    show(el("div", {}, [bar, content, foot]), "Masukan Pengunjung");
-  }
-
-  function detailView(it) {
-    show(el("article", { class: "fb-detail" }, [
-      el("div", { class: "fb-item__top" }, [el("b", { text: it.name || "Anonim" }), el("span", { class: "fb-tag", text: it.category })]),
-      el("time", { datetime: it.created_at, text: "Dikirim " + fmtDate(it.created_at) }),
-      it.page ? el("small", { text: "Dari halaman: " + it.page }) : null,
-      el("p", { class: "fb-detail__msg", text: it.message })
-    ]), "Detail Masukan", listView);
-    if (!it.is_read) {
-      api("/api/admin/feedback/" + it.id + "/read", {}).then(() => {
-        it.is_read = 1; unread = Math.max(0, unread - 1); setBadge();
-      }).catch((err) => { if (err.status === 401) expired(); });
-    }
-  }
+  let autoClose = null;
 
   /* ------------------------------------------------------------ buka / tutup */
   const isOpen = () => root.classList.contains("is-open");
@@ -211,41 +272,40 @@
     root.classList.add("is-open");
     panel.inert = false;
     fab.setAttribute("aria-expanded", "true");
-    if (isAdmin) openInbox(); else formView();
+    setPaused(true);
+    formView();
     panel.focus({ preventScroll: true });
   }
   function close(restoreFocus) {
+    clearTimeout(autoClose);
     root.classList.remove("is-open");
     panel.inert = true;
     fab.setAttribute("aria-expanded", "false");
+    setPaused(false);
     if (restoreFocus) fab.focus({ preventScroll: true });
   }
 
   function build() {
     fab = el("button", { type: "button", class: "fb-fab", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": "fb-panel", "aria-label": "Saran & Masukan", onclick: () => (isOpen() ? close(false) : open()) }, [
       el("span", { class: "fb-fab__icon", html: ICON.chat }),
-      el("span", { class: "fb-fab__badge" }),
       el("span", { class: "fb-fab__tip", "aria-hidden": "true", text: "Saran & Masukan" })
     ]);
     title = el("h3", { id: "fb-title" });
-    backBtn = el("button", { type: "button", class: "icon-btn", "aria-label": "Kembali", html: ICON.back });
     body = el("div", { class: "fb-panel__body" });
     panel = el("div", { class: "fb-panel", id: "fb-panel", role: "dialog", "aria-labelledby": "fb-title", tabindex: "-1" }, [
-      el("div", { class: "fb-panel__head" }, [backBtn, title, el("button", { type: "button", class: "icon-btn", "aria-label": "Tutup", html: ICON.close, onclick: () => close(true) })]),
+      el("div", { class: "fb-panel__head" }, [title, el("button", { type: "button", class: "icon-btn", "aria-label": "Tutup", html: ICON.close, onclick: () => close(true) })]),
       body
     ]);
     panel.inert = true;
-    root = el("div", { class: "fb" }, [panel, fab]);
+    live = el("div", { class: "fb-live", "aria-live": "polite", "aria-atomic": "false" });
+    root = el("div", { class: "fb" }, [live, panel, fab]);
     document.body.appendChild(root);
-    setBadge();
 
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) close(true); });
     // composedPath: tetap benar walau elemen yang diklik sudah diganti saat berpindah tampilan
     document.addEventListener("click", (e) => { if (isOpen() && !e.composedPath().includes(root)) close(false); });
 
-    if (!OFFLINE) {
-      api("/api/admin/session").then((s) => { isAdmin = s.admin; unread = s.unread; setBadge(); }).catch(() => {});
-    }
+    connect();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();

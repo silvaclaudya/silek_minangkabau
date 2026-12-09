@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Server website Silek Minangkabau + backend "Saran & Masukan".
+Server website Silek Minangkabau + backend "Saran & Masukan" (waktu nyata).
 
 Hanya memakai pustaka bawaan Python 3.8+ (tidak perlu pip install).
 
@@ -9,52 +9,65 @@ Hanya memakai pustaka bawaan Python 3.8+ (tidak perlu pip install).
   python server.py --host 0.0.0.0  # agar bisa dibuka dari HP di jaringan Wi-Fi yang sama
   python server.py --open          # sekaligus membuka browser
 
-Data masukan disimpan di data/feedback.db (SQLite).
-Kata sandi admin dibaca dari variabel lingkungan SILEK_ADMIN_PASSWORD atau
-dari berkas data/admin_password.txt (dibuat otomatis saat pertama dijalankan).
+Cara kerja:
+  * POST /api/feedback        menyimpan masukan ke data/feedback.db (SQLite), lalu menyiarkannya.
+  * GET  /api/feedback/stream Server-Sent Events: setiap pengunjung yang membukanya menerima masukan baru
+                              seketika, tanpa memuat ulang halaman. Tidak ada login admin.
+  * GET  /api/health          pemeriksaan sederhana bahwa server hidup.
+
+Variabel lingkungan (semuanya opsional):
+  PORT, HOST                  alamat dan port server
+  SILEK_DATA_DIR              folder penyimpanan database
+  SILEK_ALLOWED_ORIGINS       daftar asal yang boleh memakai API dari situs lain, dipisah koma
+                              (mis. https://nama.github.io). Bawaan: semua asal ("*").
+  SILEK_TRUST_PROXY=1         percayai header X-Forwarded-For (pakai bila di belakang proxy hosting)
 """
 
 import argparse
-import hmac
 import json
 import mimetypes
 import os
+import queue
 import re
-import secrets
 import sqlite3
 import sys
 import threading
 import time
 import webbrowser
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
-from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("SILEK_DATA_DIR") or ROOT / "data")
 DB_PATH = DATA_DIR / "feedback.db"
-PASSWORD_FILE = DATA_DIR / "admin_password.txt"
 
 CATEGORIES = ("Saran", "Kritik", "Laporan Masalah")
 MAX_BODY = 16 * 1024
 MAX_NAME = 80
 MIN_MESSAGE = 3
 MAX_MESSAGE = 2000
-SESSION_TTL = 8 * 60 * 60
-COOKIE = "silek_admin"
+
+ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get("SILEK_ALLOWED_ORIGINS", "*").split(",") if o.strip()] or ["*"]
+TRUST_PROXY = os.environ.get("SILEK_TRUST_PROXY", "").strip() in ("1", "true", "yes")
+
+HEARTBEAT = 15            # detik; menjaga sambungan tetap hidup di balik proxy
+REPLAY_WINDOW = 5 * 60    # detik; pesan yang terlewat saat sambungan putus dikirim ulang selama ini
+REPLAY_MAX = 20
+MAX_STREAMS = 300         # jumlah sambungan waktu nyata sekaligus
+MAX_STREAMS_PER_IP = 6
 
 # Hanya berkas website yang boleh diunduh. data/, server.py, dan lainnya tidak pernah disajikan.
 PUBLIC_DIRS = ("css", "js", "assets")
 PUBLIC_EXT = {".html", ".css", ".js", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico", ".woff", ".woff2"}
 
-SESSIONS = {}          # token -> waktu kedaluwarsa
 HITS = {}              # (jenis, ip) -> daftar waktu
 LOCK = threading.Lock()
-ADMIN_PASSWORD = ""
+SUBSCRIBERS = {}       # queue.Queue -> alamat IP
+URL_RE = re.compile(r"(https?://|www\.|[a-z0-9-]+\.(com|net|org|id|co|io|xyz|info|me)/)", re.I)
 
 
 # --------------------------------------------------------------------------- database
@@ -78,19 +91,29 @@ def init_db():
                    is_read    INTEGER NOT NULL DEFAULT 0
                )"""
         )
+        cols = {r["name"] for r in con.execute("PRAGMA table_info(feedback)")}
+        if "visible" not in cols:   # pesan lama tetap aman; kolom baru menandai yang boleh disiarkan
+            con.execute("ALTER TABLE feedback ADD COLUMN visible INTEGER NOT NULL DEFAULT 1")
 
 
-def load_password():
-    env = os.environ.get("SILEK_ADMIN_PASSWORD", "").strip()
-    if env:
-        return env, "variabel lingkungan SILEK_ADMIN_PASSWORD"
-    if PASSWORD_FILE.exists():
-        saved = PASSWORD_FILE.read_text(encoding="utf-8-sig").strip()
-        if saved:
-            return saved, str(PASSWORD_FILE)
-    generated = secrets.token_urlsafe(9)
-    PASSWORD_FILE.write_text(generated + "\n", encoding="utf-8")
-    return generated, str(PASSWORD_FILE) + " (baru dibuat)"
+# --------------------------------------------------------------------------- siaran waktu nyata
+def public_item(row):
+    return {"id": row["id"], "name": row["name"], "category": row["category"],
+            "message": row["message"], "created_at": row["created_at"]}
+
+
+def broadcast(item):
+    with LOCK:
+        targets = list(SUBSCRIBERS)
+    for q in targets:
+        try:
+            q.put_nowait(item)
+        except queue.Full:      # pelanggan yang macet dilewati; ia akan menyusul lewat pemutaran ulang
+            pass
+
+
+def sse(event_id, payload):
+    return f"id: {event_id}\nevent: feedback\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
 
 
 # --------------------------------------------------------------------------- bantuan
@@ -104,6 +127,9 @@ def allow(kind, ip, limit, window):
             return False
         recent.append(now)
         HITS[(kind, ip)] = recent
+        if len(HITS) > 5000:   # bersihkan catatan lama agar memori tidak membengkak
+            for key in [k for k, v in HITS.items() if not v or now - v[-1] > 600]:
+                HITS.pop(key, None)
         return True
 
 
@@ -120,23 +146,41 @@ class Handler(BaseHTTPRequestHandler):
     sys_version = ""
 
     def log_request(self, code="-", size="-"):
-        if self.path.startswith("/api/"):  # permintaan berkas biasa tidak perlu memenuhi layar
+        if self.path.startswith("/api/") and "/stream" not in self.path:
             super().log_request(code, size)
 
-    # ---------------------------------------------------------------- respons
+    # ---------------------------------------------------------------- bantuan respons
+    def client_ip(self):
+        if TRUST_PROXY:
+            forwarded = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+            if forwarded:
+                return forwarded
+        return self.client_address[0]
+
+    def cors_origin(self):
+        origin = (self.headers.get("Origin") or "").rstrip("/")
+        if not origin:
+            return None
+        if "*" in ALLOWED_ORIGINS:
+            return "*"
+        return origin if origin in ALLOWED_ORIGINS else None
+
     def common_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        if self.path.startswith("/api/"):
+            allowed = self.cors_origin()
+            if allowed:
+                self.send_header("Access-Control-Allow-Origin", allowed)
+                self.send_header("Vary", "Origin")
 
-    def send_json(self, status, payload, cookie=None):
+    def send_json(self, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        if cookie:
-            self.send_header("Set-Cookie", cookie)
         self.common_headers()
         self.end_headers()
         if self.command != "HEAD":
@@ -169,52 +213,85 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return data
 
-    # ---------------------------------------------------------------- sesi admin
-    def token(self):
-        try:
-            jar = SimpleCookie(self.headers.get("Cookie") or "")
-        except CookieError:
-            return ""
-        return jar[COOKIE].value if COOKIE in jar else ""
-
-    def is_admin(self):
-        token = self.token()
-        with LOCK:
-            expires = SESSIONS.get(token, 0)
-            if expires and expires < time.time():
-                SESSIONS.pop(token, None)
-                return False
-            return bool(expires)
-
-    def cookie_header(self, value, max_age):
-        secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
-        return f"{COOKIE}={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}{secure}"
+    # ---------------------------------------------------------------- OPTIONS (pra-pemeriksaan CORS)
+    def do_OPTIONS(self):
+        self.send_response(204)
+        allowed = self.cors_origin()
+        if allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Last-Event-ID")
+            self.send_header("Access-Control-Max-Age", "86400")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     # ---------------------------------------------------------------- GET
     def do_GET(self):
-        path = urlsplit(self.path).path
+        parts = urlsplit(self.path)
+        path = parts.path
         if path == "/api/health":
-            return self.send_json(200, {"ok": True})
-        if path == "/api/admin/session":
-            admin = self.is_admin()
-            unread = 0
-            if admin:
-                with closing(connect()) as con:
-                    unread = con.execute("SELECT COUNT(*) FROM feedback WHERE is_read = 0").fetchone()[0]
-            return self.send_json(200, {"ok": True, "admin": admin, "unread": unread})
-        if path == "/api/admin/feedback":
-            if not self.is_admin():
-                return self.fail(HTTPStatus.UNAUTHORIZED, "Silakan masuk dulu sebagai admin.")
-            with closing(connect()) as con:
-                rows = con.execute(
-                    "SELECT id, name, category, message, page, created_at, is_read FROM feedback ORDER BY id DESC"
-                ).fetchall()
-            return self.send_json(200, {"ok": True, "items": [dict(r) for r in rows]})
+            return self.send_json(200, {"ok": True, "realtime": True})
+        if path == "/api/feedback/stream":
+            return self.stream(parse_qs(parts.query))
         if path.startswith("/api/"):
             return self.fail(HTTPStatus.NOT_FOUND, "Alamat API tidak ditemukan.")
         return self.serve_static(path)
 
     do_HEAD = do_GET
+
+    def stream(self, query):
+        """Server-Sent Events. Setiap masukan baru langsung dikirim ke semua pengunjung yang terhubung."""
+        ip = self.client_ip()
+        q = queue.Queue(maxsize=50)
+        with LOCK:
+            total = len(SUBSCRIBERS)
+            mine = sum(1 for v in SUBSCRIBERS.values() if v == ip)
+            if total >= MAX_STREAMS or mine >= MAX_STREAMS_PER_IP:
+                busy = True
+            else:
+                busy = False
+                SUBSCRIBERS[q] = ip
+        if busy:
+            return self.fail(HTTPStatus.SERVICE_UNAVAILABLE, "Sambungan langsung sedang penuh. Coba lagi sebentar lagi.")
+
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache, no-transform")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("Connection", "keep-alive")
+            self.common_headers()
+            self.end_headers()
+            self.wfile.write(b"retry: 3000\n\n")
+            self.wfile.flush()
+
+            # pesan yang terlewat selama sambungan terputus (hanya yang masih baru dan boleh disiarkan)
+            last = self.headers.get("Last-Event-ID") or (query.get("last") or [""])[0]
+            if last.isdigit():
+                since = (datetime.now(timezone.utc) - timedelta(seconds=REPLAY_WINDOW)).isoformat(timespec="seconds")
+                with closing(connect()) as con:
+                    rows = con.execute(
+                        "SELECT id, name, category, message, created_at FROM feedback "
+                        "WHERE id > ? AND visible = 1 AND created_at >= ? ORDER BY id LIMIT ?",
+                        (int(last), since, REPLAY_MAX)).fetchall()
+                for row in rows:
+                    self.wfile.write(sse(row["id"], public_item(row)))
+                self.wfile.flush()
+
+            while True:
+                try:
+                    item = q.get(timeout=HEARTBEAT)
+                    self.wfile.write(sse(item["id"], item))
+                except queue.Empty:
+                    self.wfile.write(b": ping\n\n")
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+        finally:
+            with LOCK:
+                SUBSCRIBERS.pop(q, None)
+            self.close_connection = True
 
     def serve_static(self, path):
         parts = [p for p in unquote(path).split("/") if p]
@@ -254,8 +331,7 @@ class Handler(BaseHTTPRequestHandler):
     # ---------------------------------------------------------------- POST
     def do_POST(self):
         path = urlsplit(self.path).path
-        ip = self.client_address[0]
-        read_match = re.fullmatch(r"/api/admin/feedback/(\d{1,12})/read", path)
+        ip = self.client_ip()
 
         if path == "/api/feedback":
             data = self.read_json()
@@ -265,8 +341,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail(HTTPStatus.BAD_REQUEST, "Masukan ditolak.")
             name = clean(data.get("name"), MAX_NAME).replace("\n", " ")
             category = data.get("category")
-            raw = data.get("message")
-            message = clean(raw, MAX_MESSAGE + 1)
+            message = clean(data.get("message"), MAX_MESSAGE + 1)
             page = clean(data.get("page"), 200)
             if category not in CATEGORIES:
                 return self.fail(HTTPStatus.BAD_REQUEST, "Pilih dulu kategori masukannya.")
@@ -276,46 +351,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail(HTTPStatus.BAD_REQUEST, "Pesan terlalu panjang (maksimal 2000 karakter).")
             if not allow("feedback", ip, 5, 60):
                 return self.fail(HTTPStatus.TOO_MANY_REQUESTS, "Kiriman Anda terlalu beruntun. Tunggu sebentar, lalu coba lagi.")
+            # Pesan berisi tautan tetap disimpan, tetapi tidak disiarkan ke layar pengunjung lain (cegah iklan/spam).
+            visible = 0 if URL_RE.search(name + " " + message) else 1
             created = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            with closing(connect()) as con, con:
-                cur = con.execute(
-                    "INSERT INTO feedback (name, category, message, page, created_at) VALUES (?, ?, ?, ?, ?)",
-                    (name, category, message, page, created),
-                )
-                new_id = cur.lastrowid
-            return self.send_json(201, {"ok": True, "id": new_id, "created_at": created})
-
-        if path == "/api/admin/login":
-            data = self.read_json()
-            if data is None:
-                return None
-            if not allow("login", ip, 8, 300):
-                return self.fail(HTTPStatus.TOO_MANY_REQUESTS, "Sudah terlalu sering mencoba. Tunggu sekitar 5 menit.")
-            given = data.get("password") if isinstance(data.get("password"), str) else ""
-            if not hmac.compare_digest(given.encode("utf-8", "replace"), ADMIN_PASSWORD.encode("utf-8")):
-                return self.fail(HTTPStatus.UNAUTHORIZED, "Kata sandi salah.")
-            token = secrets.token_urlsafe(32)
-            with LOCK:
-                SESSIONS[token] = time.time() + SESSION_TTL
-            return self.send_json(200, {"ok": True}, cookie=self.cookie_header(token, SESSION_TTL))
-
-        if path == "/api/admin/logout":
-            if self.read_json() is None:
-                return None
-            with LOCK:
-                SESSIONS.pop(self.token(), None)
-            return self.send_json(200, {"ok": True}, cookie=self.cookie_header("", 0))
-
-        if read_match:
-            if self.read_json() is None:
-                return None
-            if not self.is_admin():
-                return self.fail(HTTPStatus.UNAUTHORIZED, "Silakan masuk dulu sebagai admin.")
-            with closing(connect()) as con, con:
-                cur = con.execute("UPDATE feedback SET is_read = 1 WHERE id = ?", (int(read_match.group(1)),))
-            if not cur.rowcount:
-                return self.fail(HTTPStatus.NOT_FOUND, "Masukan tidak ditemukan.")
-            return self.send_json(200, {"ok": True})
+            try:
+                with closing(connect()) as con, con:
+                    cur = con.execute(
+                        "INSERT INTO feedback (name, category, message, page, created_at, visible) VALUES (?, ?, ?, ?, ?, ?)",
+                        (name, category, message, page, created, visible),
+                    )
+                    new_id = cur.lastrowid
+            except sqlite3.Error:
+                return self.fail(HTTPStatus.INTERNAL_SERVER_ERROR, "Pesan belum bisa disimpan di server. Coba lagi sebentar lagi.")
+            item = {"id": new_id, "name": name, "category": category, "message": message, "created_at": created}
+            if visible:
+                broadcast(item)    # hanya setelah benar-benar tersimpan
+            return self.send_json(201, {"ok": True, "id": new_id, "created_at": created, "shown": bool(visible), "item": item if visible else None})
 
         return self.fail(HTTPStatus.NOT_FOUND, "Alamat API tidak ditemukan.")
 
@@ -323,10 +374,10 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     # Di Windows, "reuse address" membuat dua server bisa memakai port yang sama diam-diam.
     allow_reuse_address = os.name != "nt"
+    daemon_threads = True
 
 
 def main():
-    global ADMIN_PASSWORD
     parser = argparse.ArgumentParser(description="Server website Silek Minangkabau")
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
@@ -334,7 +385,6 @@ def main():
     args = parser.parse_args()
 
     init_db()
-    ADMIN_PASSWORD, source = load_password()
     try:
         httpd = Server((args.host, args.port), Handler)
     except OSError as err:
@@ -344,7 +394,7 @@ def main():
     print("=" * 62)
     print(" Website Silek Minangkabau berjalan di:", url)
     print(" Database masukan :", DB_PATH)
-    print(" Kata sandi admin : lihat", source)
+    print(" Masukan baru     : disiarkan langsung ke semua pengunjung (tanpa login)")
     print(" Hentikan server  : tekan Ctrl+C")
     print("=" * 62, flush=True)
     if args.open:

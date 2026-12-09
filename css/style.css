@@ -895,3 +895,18 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 /* popup memakai latar gelap polos (tanpa blur) agar scroll dan gerak tetap ringan */
 .modal-backdrop.is-open, .lightbox.is-open { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .modal-backdrop { background: rgba(20, 4, 6, .6); }
+/* ===== Saran & Masukan: kartu pesan waktu nyata di atas tombol ===== */
+.fb-live { position: absolute; right: 0; bottom: calc(100% + 14px); width: min(340px, calc(100vw - 28px)); display: flex; flex-direction: column; align-items: stretch; pointer-events: none; }
+.fb-live__card { pointer-events: auto; cursor: pointer; transform-origin: 85% 100%; padding: 12px 14px 13px; background: var(--cream-soft, #FBF6EA); color: var(--text-dark); border: 1px solid rgba(196, 154, 69, .55); border-left: 4px solid var(--maroon); border-radius: 16px; box-shadow: 0 14px 34px rgba(43, 8, 12, .26); opacity: 0; transform: translateY(14px) scale(.94); transition: opacity .4s var(--ios), transform .6s var(--spring); }
+.fb-live__card.is-in { opacity: 1; transform: none; }
+.fb-live__card.is-out { opacity: 0; transform: translateY(-8px) scale(.97); transition: opacity .55s var(--ios), transform .55s var(--ios); }
+.fb-live__top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.fb-live__avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--maroon); color: var(--cream); font-size: .8rem; font-weight: 800; }
+.fb-live__name { flex: 1; min-width: 0; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-live__msg { margin: 8px 0 0; font-size: .9rem; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.fb-conn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: .76rem; color: var(--brown); }
+.fb-conn__dot { width: 8px; height: 8px; border-radius: 50%; background: #B9A58F; }
+.fb-conn[data-state="online"] .fb-conn__dot { background: #2E8B57; box-shadow: 0 0 0 3px rgba(46, 139, 87, .2); }
+.fb-conn[data-state="menyambung"] .fb-conn__dot, .fb-conn[data-state="memeriksa"] .fb-conn__dot { background: var(--gold); }
+.fb-conn[data-state="offline"] .fb-conn__dot, .fb-conn[data-state="statis"] .fb-conn__dot { background: #B3261E; }
+@media (prefers-reduced-motion: reduce) { .fb-live__card, .fb-live__card.is-out { transition: opacity .2s linear; transform: none; } }
