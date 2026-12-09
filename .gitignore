@@ -1,0 +1,8 @@
+# data pengunjung dan rahasia
+data/
+*.db
+.env
+__pycache__/
+# gambar lama yang tidak dipakai
+assets/img2/
+assets/images/
