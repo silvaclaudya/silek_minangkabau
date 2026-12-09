@@ -72,6 +72,7 @@
       '<a href="index.html" class="brand-logo" aria-label="' + mTitle + ', kembali ke Beranda"><span class="brand-logo__emblem" aria-hidden="true">' + ICON.emblem + '</span><span class="mobile-header__title">' + mTitle + "</span></a>" +
       '<button type="button" class="mobile-header__btn" data-open-search aria-label="Cari materi" style="color:var(--cream)">' + ICON.search + "</button></header>";
     while (top.firstChild) b.insertBefore(top.firstChild, b.firstChild);
+    initNavPill();
 
     const bottom = document.createElement("div");
     bottom.innerHTML =
@@ -84,6 +85,37 @@
       '<nav class="mobile-bottom-nav" aria-label="Navigasi Bawah">' +
       NAV.map((n) => '<a href="' + n.href + '" class="mobile-bottom-nav__item' + (n.key === active ? " is-active" : "") + '"' + (n.key === active ? ' aria-current="page"' : "") + '><span class="mobile-bottom-nav__icon" aria-hidden="true">' + n.icon + '</span><span class="mobile-bottom-nav__label">' + n.label + "</span></a>").join("") + "</nav>";
     while (bottom.firstChild) b.appendChild(bottom.firstChild);
+  }
+
+  /* Penanda geser pada navigasi desktop: meluncur halus ke menu yang disorot, kembali ke menu aktif saat kursor pergi */
+  function initNavPill() {
+    const nav = document.querySelector(".desktop-nav");
+    if (!nav) return;
+    const links = [...nav.querySelectorAll(".desktop-nav__link")];
+    const pill = document.createElement("span");
+    pill.className = "desktop-nav__pill";
+    pill.setAttribute("aria-hidden", "true");
+    nav.insertBefore(pill, nav.firstChild);
+    const active = nav.querySelector(".desktop-nav__link.is-active");
+    const place = (a, instant) => {
+      if (!a) { pill.classList.remove("is-on"); return; }
+      if (instant) pill.classList.add("no-anim");
+      pill.style.width = a.offsetWidth + "px";
+      pill.style.height = a.offsetHeight + "px";
+      pill.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)";
+      pill.classList.add("is-on");
+      if (instant) { void pill.offsetWidth; pill.classList.remove("no-anim"); }
+    };
+    const rest = () => place(active, false);
+    links.forEach((a) => {
+      a.addEventListener("pointerenter", () => place(a, !pill.classList.contains("is-on")));
+      a.addEventListener("focus", () => place(a, false));
+      a.addEventListener("blur", rest);
+    });
+    nav.addEventListener("pointerleave", rest);
+    place(active, true);
+    window.addEventListener("resize", () => place(active, true));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(active, true));
   }
 
   /* ------------------------------------------------------------ modal */

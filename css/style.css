@@ -910,3 +910,17 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 .fb-conn[data-state="menyambung"] .fb-conn__dot, .fb-conn[data-state="memeriksa"] .fb-conn__dot { background: var(--gold); }
 .fb-conn[data-state="offline"] .fb-conn__dot, .fb-conn[data-state="statis"] .fb-conn__dot { background: #B3261E; }
 @media (prefers-reduced-motion: reduce) { .fb-live__card, .fb-live__card.is-out { transition: opacity .2s linear; transform: none; } }
+
+/* ===== Navigasi desktop: penanda geser ala iOS ===== */
+.desktop-nav { position: relative; }
+.desktop-nav__pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: var(--r-sm); background: rgba(255, 255, 255, .16); opacity: 0; pointer-events: none; transition: transform .55s var(--spring), width .55s var(--spring), height .55s var(--spring), opacity .3s var(--ios); }
+.desktop-nav__pill.is-on { opacity: 1; }
+.desktop-nav__pill.no-anim { transition: none; }
+.desktop-nav__link, .nav-search-btn { position: relative; z-index: 1; }
+.desktop-nav__link:hover, .desktop-nav__link.is-active { background: transparent; }
+.desktop-nav__link { transition: color .35s var(--ios), transform .35s var(--ios); }
+.desktop-nav__link:active { transform: scale(.95); }
+.nav-search-btn { transition: transform .5s var(--spring), background-color .35s var(--ios), color .35s var(--ios), border-color .35s var(--ios); }
+.nav-search-btn:hover { transform: scale(1.08); }
+.nav-search-btn:active { transform: scale(.92); transition-duration: .12s; }
+@media (prefers-reduced-motion: reduce) { .desktop-nav__pill { transition: opacity .2s linear; } }

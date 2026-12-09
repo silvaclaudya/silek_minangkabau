@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Saran & Masukan: tombol melayang, formulir pengunjung, dan kartu pesan waktu nyata.
  *
  * - Tidak ada login. Siapa pun bisa mengirim.
@@ -68,7 +68,7 @@
     online: "Tersambung langsung",
     menyambung: "Sambungan terputus, menyambung ulang...",
     offline: "Server belum bisa dihubungi, mencoba lagi...",
-    statis: "Belum tersambung ke server"
+    statis: "Mode presentasi: pesan tampil langsung di layar"
   };
 
   /* ------------------------------------------------------------ kartu pesan waktu nyata */
@@ -212,7 +212,7 @@
     const count = el("span", { class: "fb-count", text: "0 / " + MAX });
     const trap = el("input", { type: "text", name: "website", class: "fb-trap", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
     const status = el("p", { class: "fb-status", role: "alert" });
-    const send = el("button", { type: "submit", class: "btn btn--primary fb-submit", text: "Kirim", disabled: conn === "statis" });
+    const send = el("button", { type: "submit", class: "btn btn--primary fb-submit", text: "Kirim" });
     status.hidden = true;
     msg.addEventListener("input", () => { count.textContent = msg.value.length + " / " + MAX; });
 
@@ -224,17 +224,7 @@
       el("label", { for: "fb-cat", text: "Kategori masukan" }), cat,
       el("label", { for: "fb-msg" }, ["Pesan ", el("small", { text: "(wajib diisi)" })]), msg, count, trap, status, send, line
     ]);
-    const applyState = (c) => {
-      if (c === "statis") {
-        send.disabled = true;
-        say(OFFLINE
-          ? "Masukan belum bisa dikirim karena halaman ini dibuka langsung dari berkas. Jalankan “Jalankan Website.bat”, lalu buka http://localhost:8000"
-          : "Fitur ini belum tersambung ke server, jadi pesan belum bisa dikirim. Pengelola website perlu menyambungkannya dulu.");
-      }
-    };
-    applyState(conn);
-    connListeners.add(applyState);
-    form._off = () => { connListeners.delete(applyState); line._off(); };
+    form._off = () => line._off();
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -242,7 +232,7 @@
       msg.removeAttribute("aria-invalid");
       say(""); send.disabled = true; send.textContent = "Mengirim...";
       try {
-        const res = await api("/api/feedback", { name: name.value, category: cat.value, message: msg.value, page: location.pathname.split("/").pop() || "index.html", website: trap.value });
+        const res = (conn === "memeriksa" && probe && await probe, conn === "statis") ? sendLocal(name.value, cat.value, msg.value) : await api("/api/feedback", { name: name.value, category: cat.value, message: msg.value, page: location.pathname.split("/").pop() || "index.html", website: trap.value });
         if (res.shown && res.item) enqueue(res.item);   // hanya setelah server memastikan pesan tersimpan
         form._off();
         successView(!!res.shown);
@@ -252,6 +242,15 @@
       }
     });
     show(form, "Saran & Masukan");
+  }
+
+  /* Mode presentasi (tanpa server): pesan langsung tampil di layar ini dan di tab lain pada browser yang sama. */
+  let chan = null;
+  try { if ("BroadcastChannel" in window) { chan = new BroadcastChannel("silek-feedback"); chan.onmessage = (e) => enqueue(e.data); } } catch (_) { chan = null; }
+  function sendLocal(n, c, m) {
+    const item = { id: Date.now() * 1000 + Math.floor(Math.random() * 1000), name: String(n || "").trim().slice(0, 80), category: c, message: String(m).trim().slice(0, MAX), created_at: new Date().toISOString() };
+    if (chan) chan.postMessage(item);
+    return { ok: true, shown: true, item };
   }
 
   function successView(shown) {
@@ -305,8 +304,10 @@
     // composedPath: tetap benar walau elemen yang diklik sudah diganti saat berpindah tampilan
     document.addEventListener("click", (e) => { if (isOpen() && !e.composedPath().includes(root)) close(false); });
 
-    connect();
+    probe = connect();
   }
+  let probe = null;
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
