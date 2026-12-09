@@ -49,6 +49,8 @@ window.SILEK = window.SILEK || {};
     ["Tombak berburu 05.jpg", "CC BY-SA 4.0"],
     ["Tombak 2.jpg", "CC BY 4.0"],
     ["Saluak.jpg", "CC BY-SA 4.0"],
+    ["Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff", "CC BY 4.0", "sisampiang_kitlv_1401948.jpg"],
+    ["Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401949.tiff", "CC BY 4.0", "sisampiang_kitlv_1401949.jpg"],
     ["Lyon 2e - Musée des Confluences - Le monde en tête, la donation Antoine de Galbert (2019) - Coiffe cérémonielle d'homme, saluak deta batimbo kayu.jpg", "CC0"],
     ["Kain Samping Songket Lelaki.jpg", "CC BY-SA 4.0"],
     ["Tenunan songket khas Minangkabau.jpg", "Public domain"],
@@ -59,8 +61,8 @@ window.SILEK = window.SILEK || {};
   ];
 
   const MAP = {};
-  REGISTRY.forEach(([title, license]) => {
-    const local = title.replace(/[^\w.\-]/g, "_").toLowerCase();
+  REGISTRY.forEach(([title, license, file]) => {
+    const local = file || title.replace(/[^\w.\-]/g, "_").toLowerCase();
     MAP[title] = {
       title,
       license,

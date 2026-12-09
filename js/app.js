@@ -120,7 +120,7 @@
     idx.push({ title: "Beranda: Sejarah Singkat", badge: "Beranda", url: "index.html#sejarah", desc: "Sekilas riwayat silek Minangkabau dan perannya.", kw: "beranda sejarah silek minangkabau rumah gadang" });
     idx.push({ title: "Silek Minangkabau: Daftar Aliran", badge: "Aliran", url: "silek.html", desc: "Berkenalan dengan aliran Harimau, Tuo, Pauh, Lintau, dan Kumango.", kw: "aliran silek harimau tuo pauh lintau kumango" });
     idx.push({ title: "Senjata Tradisional", badge: "Senjata", url: "senjata.html", desc: S.senjata.map((x) => x.name).join(", "), kw: "senjata tradisional" });
-    idx.push({ title: "Pakaian Silek", badge: "Pakaian", url: "pakaian.html", desc: S.pakaian.map((x) => x.name).join(", "), kw: "pakaian silek pesilat baju hitam celana galembong kain samping" });
+    idx.push({ title: "Pakaian Silek", badge: "Pakaian", url: "pakaian.html", desc: S.pakaian.map((x) => x.name).join(", "), kw: "pakaian silek pesilat baju hitam celana galembong kain samping sasampiang sisampiang deta" });
     idx.push({ title: "Syekh Abdurrahman al-Khalidi (Syekh Kumango)", badge: "Tokoh", url: "silek-kumango.html#tokoh", desc: "Pendiri Silek Kumango, ulama tarekat dari Nagari Kumango.", kw: "syekh kumango abdurrahman khalidi pendiri tokoh alam basifat surau subarang" });
     idx.push({ title: "Sumber & Lisensi Gambar", badge: "Info", url: "sumber-gambar.html", desc: "Asal setiap foto dan lisensi pemakaiannya.", kw: "sumber gambar lisensi foto wikimedia" });
     S.aliran.forEach((a) => {
@@ -288,9 +288,6 @@
       bg: S.hero, focus: S.heroFocus, overline: "Warisan Budaya Minangkabau", title: "Silek Minangkabau", subtitle: "Jati Diri, Kekuatan, dan Kehormatan",
       extra: searchBoxHTML("hero", "Cari karih, galembong, silek harimau...")
     }) +
-      '<section class="section section--tight mobile-only"><div class="container"><div class="mobile-menu-grid" aria-label="Menu utama">' +
-      NAV.filter((n) => n.key !== "beranda").map((n) => '<a href="' + n.href + '" class="mobile-app-link"><span class="mobile-app-link__icon" aria-hidden="true">' + n.icon + '</span><span><span class="mobile-app-link__title">' + n.label + '</span><span class="mobile-app-link__sub">' + n.sub + '</span></span><span class="mobile-app-link__arrow" aria-hidden="true">' + ICON.chev + "</span></a>").join("") +
-      "</div></div></section>" +
       '<section id="sejarah" class="section"><div class="container"><div class="history-grid"><div class="reveal"><span class="overline overline--dark">Sejarah Singkat</span><h2 class="section-title">Sejarah Singkat<br>Silek Minangkabau</h2><div class="ornament-rule ornament-rule--left"><span class="ornament-diamond"></span></div>' +
       "<p>Jauh sebelum orang mengenalnya sebagai cabang olahraga, silek sudah diwariskan turun-temurun oleh masyarakat Minangkabau. Usia tradisi bela diri ini mencapai ratusan tahun.</p>" +
       "<p>Membela diri baru satu sisinya. Lewat silek, seorang anak muda juga ditempa wataknya: belajar disiplin, menguasai emosi, dan mendalami sisi rohani yang bersumber pada falsafah adat Minang.</p>" +
@@ -300,7 +297,7 @@
       '<div class="card-grid card-grid--3">' +
       exploreCard("silek.html", "Silek Harimau.jpg", "Silek Minangkabau", "Lima Aliran", "Ikuti riwayat, falsafah, dan gerak khas Harimau, Tuo, Pauh, Lintau, serta Kumango, berikut videonya.", "Buka Daftar Aliran", 0) +
       exploreCard("senjata.html", "Keris Wiki.jpg", "Senjata Tradisional", counts.s + " Senjata", "Dari karih dan kurambiak sampai kalewang: kenali bagian-bagiannya, kegunaannya, dan makna yang dibawanya.", "Buka Halaman Senjata", 0.08) +
-      exploreCard("pakaian.html", "Pakaian Silek Harimau Minangkabau untuk kegiatan Olahraga.jpg", "Pakaian Silek", counts.p + " Perlengkapan", "Baju hitam, celana galembong, kain samping, dan deta: apa yang tercatat tentang pakaian para pesilat.", "Buka Halaman Pakaian", 0.16) +
+      exploreCard("pakaian.html", "Pakaian Silek Harimau Minangkabau untuk kegiatan Olahraga.jpg", "Pakaian Silek", counts.p + " Perlengkapan", "Baju hitam, celana galembong, kain samping, sasampiang, dan deta: apa yang tercatat tentang pakaian para pesilat.", "Buka Halaman Pakaian", 0.16) +
       "</div></div></section>" +
       '<section class="section"><div class="container">' + sectionHeader("Lima Aliran Utama", "Silek punya banyak wajah. Tiap aliran dibentuk oleh tempat tumbuhnya, riwayatnya, dan cara pandang para gurunya.", false, "Silek Minangkabau") +
       '<div class="aliran-strip">' + S.aliran.map((a, i) => '<a class="mini-card reveal" style="--d:' + i * 0.07 + 's" href="' + a.page + '">' + imgTag(a.image, a.name) + '<span class="mini-card__label">' + a.name + "<small>Pelajari &rarr;</small></span></a>").join("") + "</div>" +
@@ -366,7 +363,7 @@
       crumbs: [{ label: "Beranda", href: "index.html" }, { label: isS ? "Senjata" : "Pakaian" }],
       overline: isS ? "Tradisi & Pusaka Bela Diri" : "Pakaian Pesilat",
       title: isS ? "Senjata Tradisional Silek Minangkabau" : "Pakaian Silek Minangkabau",
-      intro: isS ? "Di tangan pesilat, senjata membawa pesan tentang keberanian, kehormatan, dan hati yang teguh." : "Baju hitam, celana galembong, kain samping, dan deta: perlengkapan yang tercatat dalam sumber tentang silek."
+      intro: isS ? "Di tangan pesilat, senjata membawa pesan tentang keberanian, kehormatan, dan hati yang teguh." : "Baju hitam, celana galembong, kain samping, sasampiang, dan deta: perlengkapan yang tercatat dalam sumber tentang silek."
     }) +
       '<section class="section section--tight"><div class="container"><div class="section-header reveal" style="max-width:820px"><p class="lead">' +
       (isS ? "Ada " + list.length + " senjata yang tercatat berkaitan dengan silek Minangkabau. Buka salah satu kartu untuk membaca asal-usulnya, bentuk dan bagiannya, kegunaannya, kaitannya dengan silek, serta maknanya."
@@ -417,14 +414,30 @@
   function initReveal() {
     const els = $$(".reveal");
     if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px 6% 0px", threshold: 0 });
     els.forEach((e) => io.observe(e));
   }
   function initToc() {
-    const links = $$(".toc a");
+    const toc = $(".toc");
+    if (!toc) return;
+    // Di layar kecil daftar isi samping disembunyikan; sebagai gantinya ada deretan tombol bagian yang menempel di bawah header.
+    const content = toc.nextElementSibling;
+    if (content) {
+      const chips = document.createElement("nav");
+      chips.className = "chip-nav"; chips.setAttribute("aria-label", "Loncat ke bagian");
+      chips.innerHTML = $$("a", toc).map((a) => '<a href="' + a.getAttribute("href") + '">' + a.innerHTML + "</a>").join("");
+      content.insertBefore(chips, content.firstChild);
+    }
+    const links = $$(".toc a, .chip-nav a");
     if (!links.length || !("IntersectionObserver" in window)) return;
-    const map = {}; links.forEach((l) => { map[l.getAttribute("href").slice(1)] = l; });
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting && map[en.target.id]) { links.forEach((l) => l.classList.remove("is-active")); map[en.target.id].classList.add("is-active"); } }), { rootMargin: "-20% 0px -65% 0px" });
+    const map = {}; links.forEach((l) => { const id = l.getAttribute("href").slice(1); (map[id] = map[id] || []).push(l); });
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!(en.isIntersecting && map[en.target.id])) return;
+      links.forEach((l) => l.classList.remove("is-active"));
+      map[en.target.id].forEach((l) => l.classList.add("is-active"));
+      const chip = map[en.target.id].find((l) => l.closest(".chip-nav")), bar = chip && chip.parentNode;
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
+    }), { rootMargin: "-20% 0px -65% 0px" });
     Object.keys(map).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   }
 

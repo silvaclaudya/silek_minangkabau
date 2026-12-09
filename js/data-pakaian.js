@@ -83,13 +83,13 @@
     /* ------------------------------------------------ KAIN SAMPING */
     {
       id: "kain-samping", page: "pakaian-kain-samping.html",
-      name: "Kain Samping", local: "Sisampiang",
+      name: "Kain Samping", local: "Kain di pinggang",
       image: "Kain Samping Songket Lelaki.jpg",
       imageCaption: "Kain samping tenun berhias motif. Contoh kain samping, bukan koleksi khusus pesilat.",
       desc: "Kain yang dililitkan di pinggang pada pakaian silek tradisi, dikenakan bersama baju dan celana hitam.",
       karakter: "Kain pendek di pinggang, dililit di luar celana.",
       sejarah: [
-        "Wikipedia Indonesia menyebut kain samping sebagai kelengkapan pakaian Silek Harimau tradisi, bersama pakaian hitam yang disebut endong atau galembong. Dalam bahasa Minang, kain semacam ini dikenal pula dengan nama <em>sasampiang</em> atau <em>sisampiang</em>. Artikel tentang busana tradisional Minangkabau memakai istilah <em>sasampiang</em> untuk kain merah pada pakaian penghulu.",
+        "Wikipedia Indonesia menyebut kain samping sebagai kelengkapan pakaian Silek Harimau tradisi, bersama pakaian hitam yang disebut endong atau galembong. Dalam bahasa Minang, kain semacam ini dikenal pula dengan nama <a href='pakaian-sasampiang.html'><em>sasampiang</em></a> atau <em>sisampiang</em>. Artikel tentang busana tradisional Minangkabau memakai istilah <em>sasampiang</em> untuk kain merah pada pakaian penghulu.",
         "Apakah pesilat di semua perguruan memakai istilah yang sama, dan sejak kapan kain samping menjadi bagian pakaian silek, belum diuraikan secara rinci dalam sumber yang kami baca."
       ],
       bentuk: [
@@ -114,6 +114,43 @@
         { img: "Tenunan songket khas Minangkabau.jpg", cap: "Kain tenun khas Sumatera Barat, contoh tenunan Minangkabau." }
       ],
       refs: [REF_HARIMAU, REF_BUSANA, REF_SILEK]
+    },
+
+    /* ------------------------------------------------ SASAMPIANG */
+    {
+      id: "sasampiang", page: "pakaian-sasampiang.html",
+      name: "Sasampiang", local: "Sesamping / sisampiang",
+      image: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff",
+      imageCaption: "Pemuda Minangkabau berbusana adat sekitar 1935, dengan sisampiang di pinggang dan salempang di bahu (koleksi KITLV).",
+      desc: "Kain adat yang dililitkan di pinggang pada busana penghulu, biasanya berwarna merah. Dalam bahasa Minang juga disebut sesamping atau sisampiang.",
+      karakter: "Kain di pinggang, lazimnya merah, kadang diberi benang makau.",
+      sejarah: [
+        "Menurut Wikipedia Indonesia, sasampiang (sesamping) adalah selembar kain yang dikenakan seperti pada pakaian baju teluk belanga. Ia termasuk busana penghulu, yaitu pemimpin kaum dalam adat Minangkabau. Kain ini lazimnya berwarna merah.",
+        "Dari mana asal bentuknya dan sejak kapan dipakai belum diuraikan dalam sumber yang kami baca. Foto tertua di halaman ini berasal dari koleksi KITLV, diperkirakan sekitar tahun 1935, dan menunjukkan bahwa busana semacam itu sudah dikenakan pada masa itu."
+      ],
+      bentuk: [
+        "Sasampiang berupa selembar kain yang dililitkan di pinggang. Wikipedia Indonesia menyebut warnanya biasanya merah, kadang diberi benang makau (benang berwarna-warni) dalam ukuran kecil-kecil, dan panjangnya sampai ke lutut. Pada foto, kain di pinggang tampak bermotif geometris, sedangkan kain lain disampirkan di bahu sebagai salempang."
+      ],
+      bagian: [
+        ["Kain", "Selembar kain yang dililitkan di pinggang."],
+        ["Warna merah", "Warna yang lazim dipakai, dalam adat dikaitkan dengan keberanian."],
+        ["Benang makau", "Benang berwarna-warni berukuran kecil yang kadang menghiasi kain."],
+        ["Panjang sampai lutut", "Ukuran yang disebut dalam keterangan adat."]
+      ],
+      fungsi: [
+        "Sasampiang menjadi bagian dari busana penghulu yang dipakai pada acara adat. Ia dikenakan bersama baju, celana, dan penutup kepala yang serasi."
+      ],
+      silek: [
+        "Sumber tentang silek (Wikipedia Indonesia, <em>Silat Harimau</em>) menyebut kain samping sebagai kelengkapan pakaian silek tradisi, sedangkan istilah sasampiang dipakai untuk kain pada busana penghulu. Karena istilahnya berdekatan, halaman <a href='pakaian-kain-samping.html'>Kain Samping</a> menyinggungnya, tetapi sumber yang kami baca tidak menyatakan bahwa keduanya sama. Wikipedia juga mengutip ungkapan adat yang menyebut <a href='senjata-karih.html'>karih</a> bersama sampiang, tanpa menjelaskan kaitannya dengan latihan silek."
+      ],
+      nilai: [
+        "Wikipedia Indonesia menguraikan makna adatnya. Warna merah menyatakan penghulu yang berani. Benang makau melambangkan ilmu dan keberanian di atas kebenaran dalam nagari. Kain yang indah menandakan hati yang kaya, dan panjangnya yang sampai lutut menandakan penghulu yang rendah hati di hadapan kebenaran. Makna ini milik adat penghulu, bukan keterangan khusus tentang silek."
+      ],
+      gallery: [
+        { img: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff", cap: "Sisampiang dan salempang pada busana adat, sekitar 1935 (KITLV)." },
+        { img: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401949.tiff", cap: "Foto lain dari seri yang sama: sisampiang di pinggang, salempang di bahu (KITLV)." }
+      ],
+      refs: [REF_BUSANA, REF_HARIMAU, REF_SILEK]
     },
 
     /* ------------------------------------------------ DETA */
