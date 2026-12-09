@@ -82,9 +82,7 @@
       '<div><h4 class="footer-title">Aliran Silek</h4><ul class="footer-links">' + S.aliran.map((a) => '<li><a href="' + a.page + '">' + a.name + "</a></li>").join("") + "</ul></div>" +
       '</div><div class="footer-bottom"><span>&copy; 2026 Silek Minangkabau · Pelestarian budaya lewat media digital</span><span>Foto: Wikimedia Commons (lisensi terbuka) · Jati Diri, Kekuatan, dan Kehormatan</span></div></div></footer>' +
       '<nav class="mobile-bottom-nav" aria-label="Navigasi Bawah">' +
-      '<a href="index.html" class="mobile-bottom-nav__item mobile-bottom-nav__item--home" aria-label="Kembali ke Beranda">' + ICON.home + "<span>Home</span></a>" +
-      '<div class="mobile-bottom-nav__motif" aria-hidden="true"><svg width="110" height="28" viewBox="0 0 110 28" fill="none"><path d="M5 24 L15 6 L25 24 M30 24 L40 6 L50 24 M55 24 L65 6 L75 24 M80 24 L90 6 L100 24" stroke="#C49A45" stroke-width="1.6"/></svg></div>' +
-      '<button type="button" class="mobile-bottom-nav__item" data-open-menu aria-label="Buka daftar halaman">' + ICON.menu + "<span>Menu</span></button></nav>";
+      NAV.map((n) => '<a href="' + n.href + '" class="mobile-bottom-nav__item' + (n.key === active ? " is-active" : "") + '"' + (n.key === active ? ' aria-current="page"' : "") + '><span class="mobile-bottom-nav__icon" aria-hidden="true">' + n.icon + '</span><span class="mobile-bottom-nav__label">' + n.label + "</span></a>").join("") + "</nav>";
     while (bottom.firstChild) b.appendChild(bottom.firstChild);
   }
 
