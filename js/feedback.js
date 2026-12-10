@@ -169,7 +169,7 @@
   /* Kartu baru muncul di bawah dan menambah tumpukan; kartu lama tetap melayang naik dan memudar sendiri-sendiri. */
   function spawn(item) {
     const node = card(item);
-    const dur = wide() ? Math.min(14000, Math.max(6500, 2500 + item.message.length * 60)) : Math.min(10000, Math.max(5500, 2200 + item.message.length * 50));   // menyesuaikan panjang pesan
+    const dur = wide() ? Math.min(14000, Math.max(6500, 2500 + item.message.length * 60)) : Math.min(8000, Math.max(4500, 2500 + item.message.length * 40));   // menyesuaikan panjang pesan
     node.style.setProperty("--dur", dur + "ms");
     const alive = [...live.children].filter((c) => !c.classList.contains("is-out"));
     if (alive.length >= maxVisible()) alive[0]._leave();
@@ -422,6 +422,7 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
 
 
 
