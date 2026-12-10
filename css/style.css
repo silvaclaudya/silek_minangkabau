@@ -995,3 +995,18 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   .mobile-bottom-nav { border-radius: 999px; corner-shape: round; padding: 6px 8px; }
   .mobile-bottom-nav__pill, .mobile-bottom-nav__item { border-radius: 999px; corner-shape: round; }
 }
+
+/* ===== Kartu pesan: mengambang naik perlahan sambil memudar ===== */
+.fb-live__card { transition: none; }
+.fb-live__card.is-float { animation: fbFloat var(--dur, 8s) linear forwards; }
+.fb-live__card.is-out { animation: fbOut .38s var(--ios) forwards; }
+@keyframes fbFloat {
+  0%   { opacity: 0; transform: translateY(14px) scale(.95); animation-timing-function: cubic-bezier(.32, .72, 0, 1); }
+  9%   { opacity: 1; transform: translateY(0) scale(1); animation-timing-function: linear; }
+  55%  { opacity: 1; transform: translateY(-32px) scale(1); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateY(-96px) scale(.98); }
+}
+@keyframes fbOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fbFloat { 0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+}

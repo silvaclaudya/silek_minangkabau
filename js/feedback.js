@@ -110,28 +110,30 @@
     if (!next) return;
     showing = true;
     const node = card(next.item);
+    // seluruh hidup kartu: muncul, mengambang naik perlahan, lalu memudar; lama menyesuaikan panjang pesan agar sempat dibaca
+    const dur = Math.min(14000, Math.max(6500, 2500 + String(next.item.message || "").length * 60));
+    node.style.setProperty("--dur", dur + "ms");
     live.appendChild(node);
-    void node.offsetWidth;                        // memulai animasi masuk dari keadaan awal
-    node.classList.add("is-in");
+    void node.offsetWidth;
+    node.classList.add("is-float");
 
-    // lama tampil menyesuaikan panjang pesan agar sempat dibaca
-    const hold = Math.min(12000, Math.max(5000, 1800 + String(next.item.message || "").length * 55));
-    let timer = null, done = false;
-    const leave = () => {
+    let done = false;
+    const finish = () => {
       if (done) return; done = true;
-      clearTimeout(timer);
-      node.classList.remove("is-in");
-      node.classList.add("is-out");
-      setTimeout(() => { node.remove(); setTimeout(() => { showing = false; pump(); }, 350); }, REDUCED ? 80 : 650);
+      node.remove();
+      setTimeout(() => { showing = false; pump(); }, 350);
     };
-    const arm = (ms) => { clearTimeout(timer); timer = setTimeout(leave, ms); };
+    const leave = () => {                         // ditutup lebih awal (diklik, atau formulir dibuka)
+      if (done || node.classList.contains("is-out")) return;
+      node.classList.remove("is-float");
+      node.classList.add("is-out");
+      setTimeout(finish, REDUCED ? 80 : 380);
+    };
     node._leave = leave;
-    arm(hold);
-    node.addEventListener("pointerenter", () => clearTimeout(timer));   // sedang dibaca: jangan hilang dulu
-    node.addEventListener("pointerleave", () => { if (!done) arm(2500); });
+    node.addEventListener("animationend", (e) => { if (e.animationName === "fbFloat") finish(); });
     node.addEventListener("click", leave);
+    setTimeout(finish, dur + 1500);               // jaga-jaga bila animationend tidak terkirim
   }
-
   function setPaused(value) {
     paused = value;
     if (value) { // saat formulir terbuka, kartu yang sedang tampil dilepas agar tidak menutupi panel
@@ -314,5 +316,6 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
 
 
