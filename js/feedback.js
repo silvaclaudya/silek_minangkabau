@@ -86,7 +86,7 @@
     seen.add(item.id); remember();
     lastId = Math.max(lastId, item.id);
     queue.push({ item, at: Date.now() });
-    while (queue.length > 5) queue.shift();
+    while (queue.length > 8) queue.shift();
     pump();
   }
 
@@ -103,45 +103,61 @@
     ]);
   }
 
+  /* Kartu baru muncul di bawah dan menambah tumpukan; kartu lama tetap melayang naik dan memudar sendiri-sendiri. */
+  const MAX_VISIBLE = 4, GAP = 450;
+  let pumping = false;
+
   function pump() {
-    if (showing || paused || !live) return;
+    if (pumping || paused || !live) return;
     let next = queue.shift();
     while (next && Date.now() - next.at > STALE) next = queue.shift();
     if (!next) return;
-    showing = true;
-    const node = card(next.item);
-    // seluruh hidup kartu: muncul, mengambang naik perlahan, lalu memudar; lama menyesuaikan panjang pesan agar sempat dibaca
-    const dur = Math.min(14000, Math.max(6500, 2500 + String(next.item.message || "").length * 60));
+    pumping = true;
+    spawn(next.item);
+    setTimeout(() => { pumping = false; pump(); }, GAP);   // pesan yang datang bersamaan muncul berurutan, bukan sekaligus
+  }
+
+  function spawn(item) {
+    const node = card(item);
+    // lama hidup kartu menyesuaikan panjang pesan agar sempat dibaca
+    const dur = Math.min(14000, Math.max(6500, 2500 + String(item.message || "").length * 60));
     node.style.setProperty("--dur", dur + "ms");
+    const alive = [...live.children].filter((c) => !c.classList.contains("is-out"));
+    if (alive.length >= MAX_VISIBLE) alive[0]._leave();   // terlalu banyak: yang tertua dipercepat hilang
+
+    node.style.maxHeight = "0px";
     live.appendChild(node);
+    const h = node.scrollHeight;
     void node.offsetWidth;
+    node.style.maxHeight = h + "px";                  // kartu lama bergeser naik dengan halus memberi tempat
     node.classList.add("is-float");
 
     let done = false;
     const finish = () => {
       if (done) return; done = true;
-      node.remove();
-      setTimeout(() => { showing = false; pump(); }, 350);
+      node.style.maxHeight = node.offsetHeight + "px";
+      void node.offsetWidth;
+      node.style.maxHeight = "0px";                        // ruangnya menutup dengan halus, kartu lain tidak melompat
+      node.classList.add("is-gone");
+      setTimeout(() => node.remove(), REDUCED ? 60 : 420);
     };
-    const leave = () => {                         // ditutup lebih awal (diklik, atau formulir dibuka)
+    const leave = () => {                                  // ditutup lebih awal (diklik, atau formulir dibuka)
       if (done || node.classList.contains("is-out")) return;
       node.classList.remove("is-float");
       node.classList.add("is-out");
-      setTimeout(finish, REDUCED ? 80 : 380);
+      setTimeout(finish, REDUCED ? 60 : 360);
     };
     node._leave = leave;
     node.addEventListener("animationend", (e) => { if (e.animationName === "fbFloat") finish(); });
     node.addEventListener("click", leave);
-    setTimeout(finish, dur + 1500);               // jaga-jaga bila animationend tidak terkirim
-  }
-  function setPaused(value) {
-    paused = value;
-    if (value) { // saat formulir terbuka, kartu yang sedang tampil dilepas agar tidak menutupi panel
-      const cur = live && live.querySelector(".fb-live__card");
-      if (cur && cur._leave) cur._leave();
-    } else pump();
+    setTimeout(finish, dur + 1500);                        // jaga-jaga bila animationend tidak terkirim
   }
 
+  function setPaused(value) {
+    paused = value;
+    if (value) { [...live.children].forEach((c) => c._leave && c._leave()); }   // formulir terbuka: kartu dilepas agar tidak menutupi panel
+    else pump();
+  }
   /* ------------------------------------------------------------ sambungan waktu nyata (SSE) */
   let es = null, retryTimer = null, retryMs = 4000, hiddenTimer = null;
 
@@ -316,6 +332,8 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
+
 
 
 

@@ -1010,3 +1010,12 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 @media (prefers-reduced-motion: reduce) {
   @keyframes fbFloat { 0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* tumpukan kartu: ruang dibuka dan ditutup dengan halus */
+.fb-live { gap: 0; }
+.fb-live__card { overflow: hidden; flex: none; margin-top: 0; transition: max-height .45s var(--ios); }
+.fb-live__card + .fb-live__card, .fb-live__card:not(:first-child) { margin-top: 0; }
+.fb-live__card { box-sizing: border-box; }
+.fb-live__card.is-gone { transition: max-height .4s var(--ios), padding .4s var(--ios), border-width .4s var(--ios); padding-top: 0; padding-bottom: 0; border-width: 0; opacity: 0; }
+.fb-live__card { margin-top: 10px; }
+.fb-live__card.is-gone { margin-top: 0; transition: max-height .4s var(--ios), padding .4s var(--ios), border-width .4s var(--ios), margin .4s var(--ios); }
