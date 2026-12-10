@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    SILEK MINANGKABAU: Design System v2
    Warisan Minangkabau, tampilan modern.
    Palet: maroon #650D16 · merah tua #4B080D · krem #F5EBDD · cokelat #70452F · emas #C49A45
@@ -897,9 +897,9 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 .modal-backdrop { background: rgba(20, 4, 6, .6); }
 /* ===== Saran & Masukan: kartu pesan waktu nyata di atas tombol ===== */
 .fb-live { position: absolute; right: 0; bottom: calc(100% + 14px); width: min(340px, calc(100vw - 28px)); display: flex; flex-direction: column; align-items: stretch; pointer-events: none; }
-.fb-live__card { pointer-events: auto; cursor: pointer; transform-origin: 85% 100%; padding: 12px 14px 13px; background: var(--cream-soft, #FBF6EA); color: var(--text-dark); border: 1px solid rgba(196, 154, 69, .55); border-left: 4px solid var(--maroon); border-radius: 16px; box-shadow: 0 14px 34px rgba(43, 8, 12, .26); opacity: 0; transform: translateY(14px) scale(.94); transition: opacity .4s var(--ios), transform .6s var(--spring); }
+.fb-live__card { pointer-events: auto; cursor: pointer; transform-origin: 85% 100%; padding: 12px 14px 13px; background: var(--cream-soft, #FBF6EA); color: var(--text-dark); border: 1px solid rgba(196, 154, 69, .55); border-left: 4px solid var(--maroon); border-radius: 16px; box-shadow: 0 14px 34px rgba(43, 8, 12, .26); opacity: 0; transform: scale(.96); transition: opacity .45s var(--ios), transform .45s var(--ios); }
 .fb-live__card.is-in { opacity: 1; transform: none; }
-.fb-live__card.is-out { opacity: 0; transform: translateY(-8px) scale(.97); transition: opacity .55s var(--ios), transform .55s var(--ios); }
+.fb-live__card.is-out { opacity: 0; transform: scale(.98); transition: opacity .6s var(--ios), transform .6s var(--ios); }
 .fb-live__top { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .fb-live__avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--maroon); color: var(--cream); font-size: .8rem; font-weight: 800; }
 .fb-live__name { flex: 1; min-width: 0; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -925,3 +925,4 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 .nav-search-btn:active { transform: scale(.92); transition-duration: .12s; }
 @media (prefers-reduced-motion: reduce) { .desktop-nav__pill { transition: opacity .2s linear; } }
 .fb-conn[hidden] { display: none; }
+
