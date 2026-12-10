@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Silek Minangkabau: aplikasi halaman (navigasi, pencarian, render halaman, galeri, animasi).
  * Semua konten berasal dari js/data-*.js.
  */
@@ -72,7 +72,6 @@
       '<a href="index.html" class="brand-logo" aria-label="' + mTitle + ', kembali ke Beranda"><span class="brand-logo__emblem" aria-hidden="true">' + ICON.emblem + '</span><span class="mobile-header__title">' + mTitle + "</span></a>" +
       '<button type="button" class="mobile-header__btn" data-open-search aria-label="Cari materi" style="color:var(--cream)">' + ICON.search + "</button></header>";
     while (top.firstChild) b.insertBefore(top.firstChild, b.firstChild);
-    initNavPill();
 
     const bottom = document.createElement("div");
     bottom.innerHTML =
@@ -85,39 +84,52 @@
       '<nav class="mobile-bottom-nav" aria-label="Navigasi Bawah">' +
       NAV.map((n) => '<a href="' + n.href + '" class="mobile-bottom-nav__item' + (n.key === active ? " is-active" : "") + '"' + (n.key === active ? ' aria-current="page"' : "") + '><span class="mobile-bottom-nav__icon" aria-hidden="true">' + n.icon + '</span><span class="mobile-bottom-nav__label">' + n.label + "</span></a>").join("") + "</nav>";
     while (bottom.firstChild) b.appendChild(bottom.firstChild);
+    initNavPill();
   }
 
-  /* Penanda geser pada navigasi desktop: meluncur halus ke menu yang disorot, kembali ke menu aktif saat kursor pergi */
+  /* Penanda kaca yang meluncur di navigasi (desktop dan HP). Ikut bergerak dari menu halaman sebelumnya ke menu halaman ini. */
   function initNavPill() {
-    const nav = document.querySelector(".desktop-nav");
-    if (!nav) return;
-    const links = [...nav.querySelectorAll(".desktop-nav__link")];
-    const pill = document.createElement("span");
-    pill.className = "desktop-nav__pill";
-    pill.setAttribute("aria-hidden", "true");
-    nav.insertBefore(pill, nav.firstChild);
-    const active = nav.querySelector(".desktop-nav__link.is-active");
-    const place = (a, instant) => {
-      if (!a) { pill.classList.remove("is-on"); return; }
-      if (instant) pill.classList.add("no-anim");
-      pill.style.width = a.offsetWidth + "px";
-      pill.style.height = a.offsetHeight + "px";
-      pill.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)";
-      pill.classList.add("is-on");
-      if (instant) { void pill.offsetWidth; pill.classList.remove("no-anim"); }
+    const setup = (nav, sel, cls, memo) => {
+      if (!nav) return;
+      const links = [...nav.querySelectorAll(sel)];
+      const pill = document.createElement("span");
+      pill.className = cls;
+      pill.setAttribute("aria-hidden", "true");
+      nav.insertBefore(pill, nav.firstChild);
+      const active = links.find((a) => a.classList.contains("is-active"));
+      const place = (a, instant) => {
+        if (!a || !a.offsetWidth) { pill.classList.remove("is-on"); return; }
+        if (instant) pill.classList.add("no-anim");
+        pill.style.width = a.offsetWidth + "px";
+        pill.style.height = a.offsetHeight + "px";
+        pill.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)";
+        pill.classList.add("is-on");
+        if (instant) { void pill.offsetWidth; pill.classList.remove("no-anim"); }
+      };
+      const rest = () => place(active, false);
+      if (memo) {                                 // hover hanya untuk desktop
+        links.forEach((a) => {
+          a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") place(a, !pill.classList.contains("is-on")); });
+          a.addEventListener("focus", () => place(a, false));
+          a.addEventListener("blur", rest);
+        });
+        nav.addEventListener("pointerleave", rest);
+      }
+      // mulai dari menu halaman sebelumnya, lalu meluncur ke menu halaman ini
+      let prev = null;
+      try { prev = links[parseInt(sessionStorage.getItem("silek-nav-" + cls) || "", 10)] || null; } catch (_) { /* abaikan */ }
+      const idx = links.indexOf(active);
+      try { if (idx >= 0) sessionStorage.setItem("silek-nav-" + cls, String(idx)); } catch (_) { /* abaikan */ }
+      if (prev && active && prev !== active && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        place(prev, true);
+        requestAnimationFrame(() => requestAnimationFrame(() => place(active, false)));
+      } else place(active, true);
+      window.addEventListener("resize", () => place(active, true));
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(active, true));
     };
-    const rest = () => place(active, false);
-    links.forEach((a) => {
-      a.addEventListener("pointerenter", () => place(a, !pill.classList.contains("is-on")));
-      a.addEventListener("focus", () => place(a, false));
-      a.addEventListener("blur", rest);
-    });
-    nav.addEventListener("pointerleave", rest);
-    place(active, true);
-    window.addEventListener("resize", () => place(active, true));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(active, true));
+    setup(document.querySelector(".desktop-nav"), ".desktop-nav__link", "desktop-nav__pill", true);
+    setup(document.querySelector(".mobile-bottom-nav"), ".mobile-bottom-nav__item", "mobile-bottom-nav__pill", false);
   }
-
   /* ------------------------------------------------------------ modal */
   function modal() {
     let m = $("#modal");
@@ -523,3 +535,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+
