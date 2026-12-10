@@ -949,3 +949,16 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   .toast { bottom: calc(var(--m-bottom-h) + env(safe-area-inset-bottom, 0px) + 10px); }
 }
 @media (prefers-reduced-motion: reduce) { .mobile-bottom-nav__pill { transition: opacity .2s linear; } }
+
+/* ===== Perbaikan: kapsul penanda tidak keluar garis, gerak lebih ringan ===== */
+.desktop-nav__pill, .mobile-bottom-nav__pill { transition: transform .5s var(--ios), width .5s var(--ios), height .5s var(--ios), opacity .25s var(--ios); will-change: transform; contain: layout paint style; }
+.desktop-nav__pill.no-anim, .mobile-bottom-nav__pill.no-anim { transition: none; }
+.desktop-nav { -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+.desktop-nav__link { text-shadow: none; transition: color .3s var(--ios); }
+.desktop-nav__link.is-going, .mobile-bottom-nav__item.is-going { color: #fff; }
+@media (max-width: 767.98px) {
+  .mobile-bottom-nav { height: auto; min-height: 64px; }
+  .mobile-bottom-nav__item { padding: 6px 2px; justify-content: center; }
+  .mobile-bottom-nav__pill { transition: transform .5s var(--ios), width .5s var(--ios), height .5s var(--ios), opacity .25s var(--ios); }
+  .mobile-bottom-nav__item.is-going .mobile-bottom-nav__icon { color: var(--gold-bright); }
+}

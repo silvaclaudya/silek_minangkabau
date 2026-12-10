@@ -115,16 +115,16 @@
         });
         nav.addEventListener("pointerleave", rest);
       }
-      // mulai dari menu halaman sebelumnya, lalu meluncur ke menu halaman ini
-      let prev = null;
-      try { prev = links[parseInt(sessionStorage.getItem("silek-nav-" + cls) || "", 10)] || null; } catch (_) { /* abaikan */ }
-      const idx = links.indexOf(active);
-      try { if (idx >= 0) sessionStorage.setItem("silek-nav-" + cls, String(idx)); } catch (_) { /* abaikan */ }
-      if (prev && active && prev !== active && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        place(prev, true);
-        requestAnimationFrame(() => requestAnimationFrame(() => place(active, false)));
-      } else place(active, true);
-      window.addEventListener("resize", () => place(active, true));
+      place(active, true);
+      // geser dulu ke menu yang diketuk (terlihat jelas), baru pindah halaman
+      links.forEach((a) => a.addEventListener("click", (e) => {
+        if (a === active || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        e.preventDefault();
+        place(a, false);
+        a.classList.add("is-going");
+        setTimeout(() => { location.href = a.href; }, 260);
+      }));      window.addEventListener("resize", () => place(active, true));
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(active, true));
     };
     setup(document.querySelector(".desktop-nav"), ".desktop-nav__link", "desktop-nav__pill", true);
@@ -535,5 +535,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
 
 
