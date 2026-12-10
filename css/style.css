@@ -1061,3 +1061,7 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   .fb-live__msg { margin: 0; min-width: 0; flex: 1 1 auto; font-size: .76rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; -webkit-line-clamp: unset; }
 }
 @media (max-width: 767.98px) { .fb-live__card { border-left-color: rgba(196, 154, 69, .55); } }
+@media (max-width: 767.98px) {
+  .fb-live .fb-tag { display: inline-block; order: -1; margin-right: 7px; font-size: .54rem; padding: 2px 7px; letter-spacing: .04em; line-height: 1.4; }
+  .fb-live__name { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+}
