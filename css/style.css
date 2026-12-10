@@ -962,3 +962,14 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   .mobile-bottom-nav__pill { transition: transform .5s var(--ios), width .5s var(--ios), height .5s var(--ios), opacity .25s var(--ios); }
   .mobile-bottom-nav__item.is-going .mobile-bottom-nav__icon { color: var(--gold-bright); }
 }
+
+/* ===== HP: tahan dan geser kapsul kaca, tidak pernah keluar dari bilah ===== */
+@media (max-width: 767.98px) {
+  .mobile-bottom-nav { overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .mobile-bottom-nav__pill { transition: transform .5s var(--ios), width .5s var(--ios), height .5s var(--ios), opacity .25s var(--ios), scale .4s var(--spring), background-color .3s var(--ios); }
+  .mobile-bottom-nav__pill.is-held { scale: 1.07; background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .22)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 18px rgba(30, 6, 9, .35); }
+  .mobile-bottom-nav__pill.is-drag { transition: scale .4s var(--spring), background-color .3s var(--ios), opacity .25s var(--ios); }
+  .mobile-bottom-nav__item.is-hot { color: #fff; }
+  .mobile-bottom-nav__item.is-hot .mobile-bottom-nav__icon { color: var(--gold-bright); }
+  .mobile-bottom-nav__item.is-hot .mobile-bottom-nav__icon svg { transform: scale(1.12); transition: transform .35s var(--spring); }
+}

@@ -89,7 +89,8 @@
 
   /* Penanda kaca yang meluncur di navigasi (desktop dan HP). Ikut bergerak dari menu halaman sebelumnya ke menu halaman ini. */
   function initNavPill() {
-    const setup = (nav, sel, cls, memo) => {
+    const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const setup = (nav, sel, cls, desktop) => {
       if (!nav) return;
       const links = [...nav.querySelectorAll(sel)];
       const pill = document.createElement("span");
@@ -97,17 +98,18 @@
       pill.setAttribute("aria-hidden", "true");
       nav.insertBefore(pill, nav.firstChild);
       const active = links.find((a) => a.classList.contains("is-active"));
+      const inset = desktop ? 0 : 3;              // di HP kapsul dibuat sedikit lebih kecil agar selalu di dalam bilah
       const place = (a, instant) => {
         if (!a || !a.offsetWidth) { pill.classList.remove("is-on"); return; }
         if (instant) pill.classList.add("no-anim");
-        pill.style.width = a.offsetWidth + "px";
-        pill.style.height = a.offsetHeight + "px";
-        pill.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)";
+        pill.style.width = a.offsetWidth - inset * 2 + "px";
+        pill.style.height = a.offsetHeight - inset * 2 + "px";
+        pill.style.transform = "translate(" + (a.offsetLeft + inset) + "px," + (a.offsetTop + inset) + "px)";
         pill.classList.add("is-on");
         if (instant) { void pill.offsetWidth; pill.classList.remove("no-anim"); }
       };
       const rest = () => place(active, false);
-      if (memo) {                                 // hover hanya untuk desktop
+      if (desktop) {
         links.forEach((a) => {
           a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") place(a, !pill.classList.contains("is-on")); });
           a.addEventListener("focus", () => place(a, false));
@@ -116,15 +118,66 @@
         nav.addEventListener("pointerleave", rest);
       }
       place(active, true);
-      // geser dulu ke menu yang diketuk (terlihat jelas), baru pindah halaman
-      links.forEach((a) => a.addEventListener("click", (e) => {
-        if (a === active || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        e.preventDefault();
-        place(a, false);
+
+      let leaving = false;
+      const go = (a) => {
+        if (leaving) return; leaving = true;
         a.classList.add("is-going");
         setTimeout(() => { location.href = a.href; }, 260);
-      }));      window.addEventListener("resize", () => place(active, true));
+      };
+      let swallow = false;                        // klik setelah geser tidak boleh ikut berjalan
+      // ketuk: kapsul meluncur ke menu yang diketuk, lalu pindah halaman
+      links.forEach((a) => a.addEventListener("click", (e) => {
+        if (swallow) { e.preventDefault(); swallow = false; return; }
+        if (a === active || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        if (reduce()) return;
+        e.preventDefault();
+        place(a, false);
+        go(a);
+      }));
+
+      if (!desktop) {
+        // tahan lalu geser: kapsul kaca membesar dan mengikuti jari, dilepas di menu mana pun akan membuka menu itu
+        let id = null, startX = 0, dragging = false, held = null, w = 0;
+        const bounds = () => { const f = links[0], l = links[links.length - 1]; return [f.offsetLeft + inset, l.offsetLeft + l.offsetWidth - inset - w]; };
+        const under = (x) => links.reduce((best, a) => Math.abs(a.offsetLeft + a.offsetWidth / 2 - x) < Math.abs(best.offsetLeft + best.offsetWidth / 2 - x) ? a : best, links[0]);
+        const follow = (clientX) => {
+          const r = nav.getBoundingClientRect(), [lo, hi] = bounds();
+          const x = Math.min(hi, Math.max(lo, clientX - r.left - w / 2));
+          const y = (active || links[0]).offsetTop + inset;
+          pill.style.transform = "translate(" + x + "px," + y + "px)";
+          const hot = under(x + w / 2);
+          if (hot !== held) { links.forEach((a) => a.classList.toggle("is-hot", a === hot)); held = hot; }
+        };
+        const clear = () => { links.forEach((a) => a.classList.remove("is-hot")); pill.classList.remove("is-held", "is-drag"); nav.classList.remove("is-pressing"); dragging = false; held = null; id = null; };
+        nav.addEventListener("pointerdown", (e) => {
+          if (e.button || reduce()) return;
+          id = e.pointerId; startX = e.clientX; dragging = false;
+          w = pill.offsetWidth;
+          nav.classList.add("is-pressing");
+          pill.classList.add("is-held");           // kapsul langsung membesar saat ditekan
+        });
+        nav.addEventListener("pointermove", (e) => {
+          if (e.pointerId !== id) return;
+          if (!dragging && Math.abs(e.clientX - startX) > 6) { dragging = true; pill.classList.add("is-drag"); try { nav.setPointerCapture(id); } catch (_) { /* abaikan */ } }
+          if (dragging) follow(e.clientX);
+        });
+        const end = (e, cancelled) => {
+          if (e.pointerId !== id) return;
+          const target = dragging && !cancelled ? held : null;
+          if (dragging) swallow = true;
+          try { nav.releasePointerCapture(id); } catch (_) { /* abaikan */ }
+          clear();
+          if (!target || cancelled) { place(active, false); setTimeout(() => { swallow = false; }, 50); return; }
+          place(target, false);
+          setTimeout(() => { swallow = false; }, 50);
+          if (target !== active) go(target);
+        };
+        nav.addEventListener("pointerup", (e) => end(e, false));
+        nav.addEventListener("pointercancel", (e) => end(e, true));
+      }
+
+      window.addEventListener("resize", () => place(active, true));
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(active, true));
     };
     setup(document.querySelector(".desktop-nav"), ".desktop-nav__link", "desktop-nav__pill", true);
@@ -535,6 +588,8 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+
 
 
 
