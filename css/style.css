@@ -1019,3 +1019,25 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 .fb-live__card.is-gone { transition: max-height .4s var(--ios), padding .4s var(--ios), border-width .4s var(--ios); padding-top: 0; padding-bottom: 0; border-width: 0; opacity: 0; }
 .fb-live__card { margin-top: 10px; }
 .fb-live__card.is-gone { margin-top: 0; transition: max-height .4s var(--ios), padding .4s var(--ios), border-width .4s var(--ios), margin .4s var(--ios); }
+
+/* kartu tetap terlihat saat formulir dibuka */
+.fb-live { transition: bottom .45s var(--ios), opacity .3s var(--ios); }
+.fb-live.is-hidden { opacity: 0; pointer-events: none; }
+
+/* ===== HP: kartu kecil dan ringan, tidak menutupi bacaan ===== */
+@keyframes fbFloatM {
+  0%   { opacity: 0; transform: translateY(8px); animation-timing-function: cubic-bezier(.32, .72, 0, 1); }
+  10%  { opacity: 1; transform: translateY(0); animation-timing-function: linear; }
+  60%  { opacity: 1; transform: translateY(-14px); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateY(-46px); }
+}
+@media (max-width: 767.98px) {
+  .fb-live { width: min(232px, calc(100vw - 110px)); pointer-events: none; }
+  .fb-live__card { pointer-events: none; padding: 7px 11px 8px; border-radius: 14px; background: rgba(251, 246, 238, .93); border-left-width: 3px; box-shadow: 0 6px 18px rgba(43, 8, 12, .2); margin-top: 6px; }
+  .fb-live__card.is-float { animation-name: fbFloatM; }
+  .fb-live__avatar { display: none; }
+  .fb-live__top { gap: 7px; }
+  .fb-live__name { font-size: .76rem; }
+  .fb-live .fb-tag { font-size: .58rem; padding: 2px 7px; }
+  .fb-live__msg { margin-top: 3px; font-size: .78rem; line-height: 1.4; -webkit-line-clamp: 2; }
+}

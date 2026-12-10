@@ -78,10 +78,27 @@
   };
 
   /* ------------------------------------------------------------ kumpulan pesan & kartu yang berputar */
+  const wide = () => matchMedia("(min-width: 768px)").matches;
+  const maxVisible = () => (wide() ? 4 : 1);                 // di HP lebih sedikit agar tidak mengganggu bacaan
   const pool = new Map();            // id -> pesan; semua pesan yang pernah diterima ikut berputar
   const fresh = [];                  // pesan baru: tampil segera
-  const MAX_POOL = 30, MAX_VISIBLE = 4, GAP = 450, LOOP_EVERY = 3200;
-  let paused = false, lastId = 0, cursor = 0, pumping = false, loopTimer = null;
+  const MAX_POOL = 30, GAP = 450, LOOP_EVERY = 3200;
+  let lastId = 0, cursor = 0, pumping = false, loopTimer = null;
+
+  /* Daftar pesan diingat di browser (12 jam) agar putaran langsung berlanjut saat pindah halaman. */
+  const KEEP = 12 * 3600 * 1000, PKEY = "silek-fb-pool";
+  const stamp = new Map();
+  function savePool() {
+    try { localStorage.setItem(PKEY, JSON.stringify([...pool.values()].map((it) => [it, stamp.get(it.id) || Date.now()]))); } catch (_) { /* abaikan */ }
+  }
+  function loadPool() {
+    try {
+      JSON.parse(localStorage.getItem(PKEY) || "[]").forEach(([it, at]) => {
+        const c = clean(it);
+        if (c && typeof at === "number" && Date.now() - at < KEEP && !pool.has(c.id)) { pool.set(c.id, c); stamp.set(c.id, at); lastId = Math.max(lastId, c.id); }
+      });
+    } catch (_) { /* data rusak: abaikan */ }
+  }
 
   function clean(item) {             // data dari luar tidak dipercaya: dicek bentuk, panjang, dan tautannya
     if (!item || typeof item !== "object") return null;
@@ -97,9 +114,10 @@
   function add(raw, isNew) {
     const item = clean(raw);
     if (!item || pool.has(item.id)) return;
-    pool.set(item.id, item);
+    pool.set(item.id, item); stamp.set(item.id, Date.now());
     lastId = Math.max(lastId, item.id);
     while (pool.size > MAX_POOL) pool.delete([...pool.keys()].sort((a, b) => a - b)[0]);
+    savePool();
     if (isNew) { fresh.push(item); pump(); }
     scheduleLoop();
   }
@@ -123,7 +141,7 @@
   const shownIds = () => new Set([...live.children].filter((c) => !c.classList.contains("is-out")).map((c) => c.dataset.id));
 
   function pump() {                  // pesan baru muncul berurutan dengan jeda kecil, bukan sekaligus
-    if (pumping || paused || !live) return;
+    if (pumping || !live) return;
     const next = fresh.shift();
     if (!next) return;
     pumping = true;
@@ -135,9 +153,9 @@
     if (loopTimer) return;
     loopTimer = setTimeout(function tick() {
       loopTimer = null;
-      if (!paused && live && !document.hidden && pool.size && !fresh.length) {
+      if (live && pool.size && !fresh.length) {
         const ids = [...pool.keys()].sort((a, b) => a - b), shown = shownIds();
-        if (shown.size < MAX_VISIBLE) {
+        if (shown.size < maxVisible()) {
           for (let k = 0; k < ids.length; k++) {
             const id = ids[(cursor + k) % ids.length];
             if (!shown.has(String(id))) { cursor = (cursor + k + 1) % ids.length; spawn(pool.get(id)); break; }
@@ -151,10 +169,10 @@
   /* Kartu baru muncul di bawah dan menambah tumpukan; kartu lama tetap melayang naik dan memudar sendiri-sendiri. */
   function spawn(item) {
     const node = card(item);
-    const dur = Math.min(14000, Math.max(6500, 2500 + item.message.length * 60));   // menyesuaikan panjang pesan
+    const dur = wide() ? Math.min(14000, Math.max(6500, 2500 + item.message.length * 60)) : Math.min(10000, Math.max(5500, 2200 + item.message.length * 50));   // menyesuaikan panjang pesan
     node.style.setProperty("--dur", dur + "ms");
     const alive = [...live.children].filter((c) => !c.classList.contains("is-out"));
-    if (alive.length >= MAX_VISIBLE) alive[0]._leave();
+    if (alive.length >= maxVisible()) alive[0]._leave();
 
     node.style.maxHeight = "0px";
     live.appendChild(node);
@@ -184,12 +202,15 @@
     setTimeout(finish, dur + 1500);                        // jaga-jaga bila animationend tidak terkirim
   }
 
-  function setPaused(value) {
-    paused = value;
-    if (value) [...live.children].forEach((c) => c._leave && c._leave());   // formulir terbuka: kartu dilepas agar tidak menutupi panel
-    else { pump(); scheduleLoop(); }
-  }
+  /* Saat formulir terbuka, kartu tidak dihapus: di layar lebar kartu naik ke atas panel, di HP disembunyikan sementara
+     (animasinya tetap berjalan dan terlihat lagi begitu formulir ditutup). */
 
+  function lift() {
+    if (!live || !panel) return;
+    const open = isOpen();
+    live.style.bottom = open && wide() ? "calc(100% + " + (panel.offsetHeight + 28) + "px)" : "";
+    live.classList.toggle("is-hidden", open && !wide());
+  }
   /* ------------------------------------------------------------ sambungan waktu nyata (SSE) */
   let es = null, retryTimer = null, retryMs = 4000, hiddenTimer = null;
 
@@ -353,13 +374,13 @@
   let autoClose = null;
 
   /* ------------------------------------------------------------ buka / tutup */
-  const isOpen = () => root.classList.contains("is-open");
+  function isOpen() { return !!root && root.classList.contains("is-open"); }
   function open() {
     root.classList.add("is-open");
     panel.inert = false;
     fab.setAttribute("aria-expanded", "true");
-    setPaused(true);
     formView();
+    lift();
     panel.focus({ preventScroll: true });
   }
   function close(restoreFocus) {
@@ -367,7 +388,7 @@
     root.classList.remove("is-open");
     panel.inert = true;
     fab.setAttribute("aria-expanded", "false");
-    setPaused(false);
+    lift();
     if (restoreFocus) fab.focus({ preventScroll: true });
   }
 
@@ -392,10 +413,18 @@
     // composedPath: tetap benar walau elemen yang diklik sudah diganti saat berpindah tampilan
     document.addEventListener("click", (e) => { if (isOpen() && !e.composedPath().includes(root)) close(false); });
 
+    if (window.ResizeObserver) new ResizeObserver(lift).observe(panel);
+    window.addEventListener("resize", lift);
+    loadPool();
+    scheduleLoop();                                        // pesan yang diingat dari halaman sebelumnya langsung berputar
     probe = connect();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
+
+
+
 
 
