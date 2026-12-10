@@ -9,7 +9,14 @@ Tidak ada login atau halaman admin. Siapa pun bisa mengirim masukan. Setiap pesa
 
 Membuka `index.html` langsung dari berkas tetap menampilkan website, tetapi masukan tidak bisa dikirim.
 
-## Cara kerja waktu nyata
+## Tanpa server (GitHub Pages): relay ntfy.sh
+Bila `server.py` tidak aktif dan `relayTopic` di `js/config.js` terisi, pesan dibagikan lewat relay publik ntfy.sh. Semua pengunjung yang membuka website saling melihat pesan, tanpa server dan tanpa akun.
+- Semua pesan terus berputar di atas tombol: melayang naik, memudar, lalu muncul lagi. Pesan baru langsung tampil dan menambah tumpukan.
+- Pesan tersimpan di ntfy.sh sekitar 12 jam. Pesan yang lebih lama hilang dari putaran.
+- Pesan di relay bersifat publik: siapa pun yang tahu nama topik bisa membaca dan mengirim ke topik itu. Pesan berisi tautan ditolak oleh website. Cocok untuk presentasi, bukan untuk data sensitif.
+- Untuk mematikan, kosongkan `relayTopic`. Untuk memutus semua pesan lama, ganti nama topik.
+
+## Cara kerja waktu nyata (dengan server.py)
 Browser pengunjung membuka satu sambungan Server-Sent Events ke `/api/feedback/stream`. Server menyiarkan pesan baru hanya setelah pesan itu tersimpan di `data/feedback.db`. Bila sambungan putus, browser menyambung ulang otomatis dan menerima pesan yang terlewat (sampai 5 menit terakhir). Pesan yang memuat tautan tetap disimpan tetapi tidak disiarkan, untuk mencegah spam.
 
 ## Tempat data
@@ -26,3 +33,4 @@ Catatan: paket gratis sering tertidur bila sepi (kiriman pertama bisa lambat) da
 
 ## Mencoba dari HP (Wi-Fi yang sama)
 Jalankan `py -3 server.py --host 0.0.0.0`, lalu buka `http://ALAMAT-IP-KOMPUTER:8000` di HP.
+
