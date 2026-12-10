@@ -988,3 +988,10 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 .hero .search-box__btn { border-radius: var(--r-pill); corner-shape: round; background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .16)); color: #fff; border: 1px solid rgba(255, 255, 255, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 12px rgba(20, 4, 7, .25); transition: transform .5s var(--spring), background .35s var(--ios); }
 .hero .search-box__btn:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .24)); transform: scale(1.06); }
 .hero .search-box__btn:active { transform: scale(.92); transition-duration: .12s; }
+
+/* ===== Navigasi lebih bulat: kapsul penuh ===== */
+.desktop-nav, .desktop-nav__link, .desktop-nav__pill, .nav-search-btn { border-radius: 999px; corner-shape: round; }
+@media (max-width: 767.98px) {
+  .mobile-bottom-nav { border-radius: 999px; corner-shape: round; padding: 6px 8px; }
+  .mobile-bottom-nav__pill, .mobile-bottom-nav__item { border-radius: 999px; corner-shape: round; }
+}
