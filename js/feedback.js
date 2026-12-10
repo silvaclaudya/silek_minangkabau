@@ -68,21 +68,25 @@
     online: "Tersambung langsung",
     menyambung: "Sambungan terputus, menyambung ulang...",
     offline: "Server belum bisa dihubungi, mencoba lagi...",
-    statis: "Mode presentasi: pesan tampil langsung di layar"
+    statis: ""
   };
 
   /* ------------------------------------------------------------ kartu pesan waktu nyata */
   const queue = [];
+  /* Setiap pesan hanya boleh tampil satu kali per browser: id yang sudah tampil diingat lintas halaman dan tab. */
+  const KEY = "silek-fb-seen";
   const seen = new Set();
+  try { JSON.parse(localStorage.getItem(KEY) || "[]").forEach((i) => seen.add(i)); } catch (_) { /* penyimpanan tidak tersedia */ }
+  function remember() { try { localStorage.setItem(KEY, JSON.stringify([...seen].slice(-60))); } catch (_) { /* abaikan */ } }
   let showing = false, paused = false, lastId = 0;
-  const STALE = 90 * 1000;  // pesan yang menunggu lebih lama dari ini tidak lagi ditampilkan
+  const STALE = 30 * 1000;  // pesan yang menunggu lebih lama dari ini tidak lagi ditampilkan
 
   function enqueue(item) {
     if (!item || typeof item.id !== "number" || seen.has(item.id)) return;
-    seen.add(item.id);
+    seen.add(item.id); remember();
     lastId = Math.max(lastId, item.id);
     queue.push({ item, at: Date.now() });
-    while (queue.length > 15) queue.shift();
+    while (queue.length > 5) queue.shift();
     pump();
   }
 
@@ -197,7 +201,7 @@
     const dot = el("span", { class: "fb-conn__dot", "aria-hidden": "true" });
     const text = el("span", {});
     const line = el("p", { class: "fb-conn", role: "status" }, [dot, text]);
-    const apply = (c) => { line.dataset.state = c; text.textContent = CONN_TEXT[c]; };
+    const apply = (c) => { line.dataset.state = c; text.textContent = CONN_TEXT[c]; line.hidden = !CONN_TEXT[c]; };
     apply(conn);
     connListeners.add(apply);
     line._off = () => connListeners.delete(apply);
@@ -310,4 +314,5 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
 

@@ -924,3 +924,4 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
 .nav-search-btn:hover { transform: scale(1.08); }
 .nav-search-btn:active { transform: scale(.92); transition-duration: .12s; }
 @media (prefers-reduced-motion: reduce) { .desktop-nav__pill { transition: opacity .2s linear; } }
+.fb-conn[hidden] { display: none; }
