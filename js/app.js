@@ -401,7 +401,7 @@
   function pageHome() {
     const counts = { a: S.aliran.length, s: S.senjata.length, p: S.pakaian.length, v: S.aliran.reduce((n, a) => n + a.videos.length, 0) };
     const slidesHTML = HISTORY_SLIDES.map((sl, i) =>
-      imgTag(sl.title, sl.alt, { eager: i === 0, cls: "history-slider__slide" + (i === 0 ? " is-active" : "") })
+      imgTag(sl.title, sl.alt, { eager: true, cls: "history-slider__slide" + (i === 0 ? " is-active" : "") })
     ).join("");
     const first = HISTORY_SLIDES[0];
     return hero({
@@ -593,17 +593,35 @@
     const box = $("[data-history-slider]");
     if (!box) return;
     const slides = $$(".history-slider__slide", box);
+    const creditEl = $(".photo-credit", box);
     const labelEl = $("[data-slide-label]", box);
     const linkEl = $("[data-slide-link]", box);
     if (slides.length < 2) return;
 
     let idx = 0, timer = null, paused = false;
     const show = (next) => {
+      const prev = idx;
       idx = (next + slides.length) % slides.length;
-      slides.forEach((el, i) => el.classList.toggle("is-active", i === idx));
+      if (prev === idx) return;
+
+      slides.forEach((el, i) => {
+        el.classList.remove("is-active", "is-prev");
+        if (i === prev) el.classList.add("is-prev");
+      });
+      // Paksa reflow pada slide baru agar transisi opacity & scale selalu mulai halus dari awal
+      const incoming = slides[idx];
+      void incoming.offsetWidth;
+      incoming.classList.add("is-active");
+
       const meta = HISTORY_SLIDES[idx];
-      if (labelEl) labelEl.textContent = meta.label;
-      if (linkEl) linkEl.href = S.img(meta.title).page;
+      if (creditEl && labelEl && linkEl) {
+        creditEl.classList.add("is-fading");
+        setTimeout(() => {
+          labelEl.textContent = meta.label;
+          linkEl.href = S.img(meta.title).page;
+          creditEl.classList.remove("is-fading");
+        }, 280);
+      }
     };
     const start = () => {
       stop();
