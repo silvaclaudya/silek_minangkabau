@@ -123,8 +123,8 @@
     {
       id: "deta", page: "pakaian-deta.html",
       name: "Deta", local: "Ikat kepala",
-      image: "Minangkabau turban Asian Art Museum SF R2005.38.1.JPG",
-      imageCaption: "Penutup kepala adat Minangkabau (deta/saluak) berhias benang emas (koleksi Asian Art Museum, San Francisco). Contoh bentuk umum, bukan khusus silek.",
+      image: "Tanjak 4.jpg",
+      imageCaption: "Destar/tanjak dari kain tenun yang dilipat dan dibentuk (contoh umum ikat kepala tradisional serumpun; deta silek tradisi lazimnya memakai kain gelap).",
       desc: "Ikat kepala dari kain yang dilipat dan dililit. Pada Silek Harimau tradisi dikenal deta harimau, yang ujungnya menyerupai telinga harimau.",
       karakter: "Kain dililit di kepala. Pada deta harimau ujungnya mencuat seperti telinga.",
       sejarah: [
@@ -132,7 +132,7 @@
         "Untuk Silek Harimau tradisi, artikel <em>Silat Harimau</em> di Wikipedia Indonesia menyebut pakaian hitam (endong atau galembong) yang dilengkapi sasampiang (kain samping) dan <em>deta harimau</em>, yaitu ikatan kepala yang menyerupai telinga harimau. Asal-usul bentuk ini dan sejak kapan ia dipakai pesilat belum diuraikan dalam sumber yang kami baca."
       ],
       bentuk: [
-        "Deta dibuat dari kain yang dilipat lalu dililit, sehingga bentuk akhirnya bergantung pada cara melipatnya. Pada deta harimau, ujung kain dibuat mencuat sehingga tampak seperti telinga harimau. Foto di halaman ini memperlihatkan deta/saluak tenun Minangkabau berhias benang emas di Asian Art Museum (San Francisco), pemakaian ikat kepala oleh pesilat Silek Harimau, serta sebuah deta seremonial berbahan kayu di Musée des Confluences."
+        "Deta dibuat dari kain yang dilipat lalu dililit, sehingga bentuk akhirnya bergantung pada cara melipatnya. Pada deta harimau, ujung kain dibuat mencuat sehingga tampak seperti telinga harimau. Foto di halaman ini menampilkan destar/tanjak lipat sebagai contoh bentuk ikat kepala kain, saluak/deta batik koleksi Tropenmuseum, pemakaian deta oleh pesilat Silek Harimau, serta deta seremonial berbahan kayu di Musée des Confluences."
       ],
       bagian: [
         ["Kain dasar", "Kain yang menjadi bahan pokok ikat kepala."],
@@ -149,7 +149,8 @@
         "Nilai yang tercatat jelas adalah penghormatan: ikat kepala dianjurkan sebagian tuo silek sebagai wujud hormat. Makna simbolik lipatan atau bentuk deta tidak diuraikan dalam sumber tentang silek yang kami baca, sehingga halaman ini tidak menambahkan tafsir tanpa rujukan."
       ],
       gallery: [
-        { img: "Minangkabau turban Asian Art Museum SF R2005.38.1.JPG", cap: "Deta/saluak tenun Minangkabau berhias benang emas (koleksi Asian Art Museum, San Francisco)." },
+        { img: "Tanjak 4.jpg", cap: "Destar/tanjak kain lipat (ilustrasi bentuk umum ikat kepala tradisional)." },
+        { img: "COLLECTIE TROPENMUSEUM Een opgemaakte gebatikte hoofddoek TMnr 1244-16.jpg", cap: "Ikat kepala kain batik lipat (saluak/deta) koleksi Tropenmuseum." },
         { img: "Silek Harimau Minangkabau.jpg", cap: "Pesilat Silek Harimau mengenakan ikat kepala deta saat memperagakan jurus." },
         { img: "Lyon 2e - Musée des Confluences - Le monde en tête, la donation Antoine de Galbert (2019) - Coiffe cérémonielle d'homme, saluak deta batimbo kayu.jpg", cap: "Deta ceremonial Minangkabau berbahan kayu, awal abad ke-20 (koleksi Musée des Confluences, Lyon)." }
       ],
