@@ -323,11 +323,14 @@
     }
     return el;
   }
+  function photoCreditHTML(m) {
+    return 'Foto: <a href="' + m.page + '" target="_blank" rel="noopener">' + (m.sourceName || "Wikimedia Commons") + "</a> · " + m.license;
+  }
   function showLB() {
     const el = lightbox(), it = LB.items[LB.i], m = S.img(it.img);
     const im = $(".lightbox__img", el); im.src = m.src; im.alt = it.cap;
     $(".lightbox__cap", el).textContent = it.cap;
-    $(".lightbox__src", el).innerHTML = 'Foto: <a href="' + m.page + '" target="_blank" rel="noopener">Wikimedia Commons</a> · ' + m.license;
+    $(".lightbox__src", el).innerHTML = photoCreditHTML(m);
     const multi = LB.items.length > 1;
     $(".lightbox__prev", el).style.display = $(".lightbox__next", el).style.display = multi ? "grid" : "none";
   }
@@ -475,7 +478,8 @@
 
   /* ------------------------------------------------------------ halaman: daftar senjata / pakaian */
   function itemCard(it, kind, d, wide) {
-    return '<article class="card' + (wide ? " card--wide" : "") + ' reveal" style="--d:' + d + 's"><div class="card__media"><span class="card__tag">' + it.local + "</span>" + imgTag(it.image, it.name + ": " + it.imageCaption) + '</div><div class="card__body"><h2 class="card__title">' + it.name + '</h2><p class="card__desc">' + it.desc + '</p><p class="card__meta"><strong>Karakteristik:</strong> ' + it.karakter + '</p><a class="card__cta card__link" href="' + it.page + '" aria-label="Lihat detail ' + attrEsc(it.name) + '">Lihat Detail ' + ICON.arrow + "</a></div></article>";
+    const contain = kind === "pakaian" && it.id !== "sasampiang" ? " card--contain" : "";
+    return '<article class="card' + (wide ? " card--wide" : "") + contain + ' reveal" style="--d:' + d + 's"><div class="card__media"><span class="card__tag">' + it.local + "</span>" + imgTag(it.image, it.name + ": " + it.imageCaption) + '</div><div class="card__body"><h2 class="card__title">' + it.name + '</h2><p class="card__desc">' + it.desc + '</p><p class="card__meta"><strong>Karakteristik:</strong> ' + it.karakter + '</p><a class="card__cta card__link" href="' + it.page + '" aria-label="Lihat detail ' + attrEsc(it.name) + '">Lihat Detail ' + ICON.arrow + "</a></div></article>";
   }
   function pageList(kind) {
     const isS = kind === "senjata";
@@ -492,7 +496,7 @@
         : "Halaman ini hanya memuat " + list.length + " perlengkapan yang tercatat sebagai pakaian pesilat. Pakaian adat Minangkabau yang tidak punya kaitan jelas dengan silek sengaja tidak dimasukkan. Pilih satu untuk membaca riwayat, bagian-bagiannya, dan catatan sumbernya.") +
       "</p></div>" +
       '<div class="card-grid card-grid--' + (list.length % 3 === 0 || list.length % 2 === 1 ? 3 : 2) + '">' + list.map((it, i) => itemCard(it, kind, (i % 3) * 0.08, list.length % 3 !== 0 && list.length % 2 === 0)).join("") + "</div>" +
-      '<p class="note reveal">' + (isS ? "Sebagian foto senjata hanya ilustrasi umum, bukan dari Minangkabau, dan hal itu kami tandai di halamannya. Semua foto diambil dari " : "Semua foto diambil dari ") + '<a href="sumber-gambar.html" style="text-decoration:underline">Wikimedia Commons yang berlisensi terbuka</a>.</p></div></section>';
+      '<p class="note reveal">' + (isS ? 'Sebagian foto senjata hanya ilustrasi umum, bukan dari Minangkabau, dan hal itu kami tandai di halamannya. Semua foto diambil dari <a href="sumber-gambar.html" style="text-decoration:underline">Wikimedia Commons yang berlisensi terbuka</a>.' : 'Sumber dan keterangan masing-masing foto dicatat di <a href="sumber-gambar.html" style="text-decoration:underline">halaman sumber gambar</a>.') + "</p></div></section>";
   }
 
   /* ------------------------------------------------------------ halaman: detail senjata / pakaian */
@@ -508,7 +512,7 @@
     return hero({ compact: true, crumbs: [{ label: "Beranda", href: "index.html" }, { label: isS ? "Senjata" : "Pakaian", href: isS ? "senjata.html" : "pakaian.html" }, { label: it.name }], overline: isS ? "Senjata Tradisional · " + it.local : "Pakaian Silek · " + it.local, title: it.name, intro: it.desc }) +
       '<section class="section section--tight"><div class="container"><div class="detail-layout">' + toc(T) + "<div>" +
       '<p class="reveal" style="margin-bottom:22px"><a class="btn btn--outline btn--sm" href="' + (isS ? "senjata.html" : "pakaian.html") + '" data-back-link>' + ICON.back.replace('width="22" height="22"', 'width="16" height="16"') + " Kembali ke daftar " + (isS ? "senjata" : "pakaian") + "</a></p>" +
-      '<section class="chapter reveal" id="foto"><figure class="item-hero-img">' + imgTag(it.image, it.name, { eager: true }) + "<figcaption>" + it.imageCaption + ' Foto: <a href="' + m.page + '" target="_blank" rel="noopener">Wikimedia Commons</a> · ' + m.license + "</figcaption></figure></section>" +
+      '<section class="chapter reveal" id="foto"><figure class="item-hero-img">' + imgTag(it.image, it.name, { eager: true }) + "<figcaption>" + it.imageCaption + " " + photoCreditHTML(m) + "</figcaption></figure></section>" +
       chapter("sejarah", "2", "Sejarah dan Asal-usul", para(it.sejarah)) +
       chapter("bentuk", "3", "Bentuk dan Karakteristik", para(it.bentuk)) +
       '<section class="chapter reveal" id="bagian"><div class="chapter__head"><span class="chapter__letter">4</span><h2 class="chapter__title">Bagian-bagian ' + (isS ? "Senjata" : "Pakaian") + '</h2></div><div class="parts">' + it.bagian.map((b) => '<div class="part"><b>' + b[0] + "</b><span>" + b[1] + "</span></div>").join("") + "</div></section>" +

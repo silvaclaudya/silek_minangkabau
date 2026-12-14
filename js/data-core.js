@@ -55,6 +55,8 @@ window.SILEK = window.SILEK || {};
     ["Lyon 2e - Musée des Confluences - Le monde en tête, la donation Antoine de Galbert (2019) - Coiffe cérémonielle d'homme, saluak deta batimbo kayu.jpg", "CC0"],
     ["Kain Samping Songket Lelaki.jpg", "CC BY-SA 4.0"],
     ["Tenunan songket khas Minangkabau.jpg", "Public domain"],
+    ["Museum Adityawarman 2022 70.jpg", "CC BY-SA 4.0"],
+    ["Baju pengulu.jpg", "CC BY-SA 4.0"],
     ["Deta silek gubernur.jpg", "CC BY-SA 4.0"],
     ["Penghulu adat minangkabau.jpg", "CC BY-SA 4.0"],
     ["Pertunjukan randai di halaman Istano Basa Pagaruyung.jpg", "CC BY-SA 4.0"],
@@ -72,6 +74,14 @@ window.SILEK = window.SILEK || {};
     };
   });
 
+  MAP["Celana Galembong Minangkabau"] = {
+    title: "Celana Galembong Minangkabau",
+    license: "Hak cipta pemilik foto produk",
+    sourceName: "Katalog Shopee Indonesia",
+    src: "assets/img/celana_galembong.jpg",
+    page: "https://down-id.img.susercontent.com/file/id-11134207-7r98t-lv1v822lk85900"
+  };
+
   /** Ambil objek foto berdasarkan judul berkas Commons. */
   S.img = function (title) {
     return MAP[title] || { title, license: "", src: "assets/img/hero.jpg", page: "#" };
@@ -85,7 +95,8 @@ window.SILEK = window.SILEK || {};
     caption: "Lukisan potret Syekh Abdurrahman al-Khalidi"
   };
   S.extraImages = [
-    { src: S.portrait.src, title: "Lukisan potret Syekh Abdurrahman al-Khalidi", license: "Belum diketahui", source: "Kiriman pengelola website; sumber asli belum dicantumkan" }
+    { src: S.portrait.src, title: "Lukisan potret Syekh Abdurrahman al-Khalidi", license: "Belum diketahui", source: "Kiriman pengelola website; sumber asli belum dicantumkan" },
+    { src: "assets/img/celana_galembong.jpg", title: "Celana Galembong Minangkabau (pesak rendah)", license: "Hak cipta pemilik produk", source: '<a href="https://down-id.img.susercontent.com/file/id-11134207-7r98t-lv1v822lk85900" target="_blank" rel="noopener">Katalog Shopee Indonesia</a>' }
   ];
   S.hero = "assets/img/hero.jpg"; // GANTI berkas ini dengan foto utama milik Anda (nama berkas sama).
 

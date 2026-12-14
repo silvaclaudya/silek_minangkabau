@@ -1112,3 +1112,12 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   .history-slider__slide.is-prev,
   .history-slider__slide.is-active { transition: opacity .35s ease; transform: none; }
 }
+
+/* Kartu pakaian terisolasi (latar putih studio, tampilkan utuh tanpa terpotong) */
+.card--contain .card__media {
+  background: #ffffff;
+}
+.card--contain .card__media img {
+  object-fit: contain;
+  padding: 12px;
+}
