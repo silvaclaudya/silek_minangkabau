@@ -1078,6 +1078,7 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   inset: 0;
   width: 100%;
   height: 100%;
+  aspect-ratio: auto;
   object-fit: cover;
   opacity: 0;
   z-index: 0;
@@ -1113,11 +1114,18 @@ body[data-page="home"] { --nav-bg-a: rgba(122, 20, 39, .96); --nav-bg-b: rgba(12
   .history-slider__slide.is-active { transition: opacity .35s ease; transform: none; }
 }
 
-/* Kartu pakaian terisolasi (latar putih studio, tampilkan utuh tanpa terpotong) */
+/* Kartu & foto utama pakaian terisolasi (latar putih studio, tampil utuh di desktop & HP) */
 .card--contain .card__media {
   background: #ffffff;
 }
 .card--contain .card__media img {
   object-fit: contain;
   padding: 12px;
+}
+.item-hero-img--contain,
+.item-hero-img--contain img {
+  background: #ffffff;
+}
+.item-hero-img--contain img {
+  padding: 16px;
 }

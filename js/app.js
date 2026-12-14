@@ -512,7 +512,7 @@
     return hero({ compact: true, crumbs: [{ label: "Beranda", href: "index.html" }, { label: isS ? "Senjata" : "Pakaian", href: isS ? "senjata.html" : "pakaian.html" }, { label: it.name }], overline: isS ? "Senjata Tradisional · " + it.local : "Pakaian Silek · " + it.local, title: it.name, intro: it.desc }) +
       '<section class="section section--tight"><div class="container"><div class="detail-layout">' + toc(T) + "<div>" +
       '<p class="reveal" style="margin-bottom:22px"><a class="btn btn--outline btn--sm" href="' + (isS ? "senjata.html" : "pakaian.html") + '" data-back-link>' + ICON.back.replace('width="22" height="22"', 'width="16" height="16"') + " Kembali ke daftar " + (isS ? "senjata" : "pakaian") + "</a></p>" +
-      '<section class="chapter reveal" id="foto"><figure class="item-hero-img">' + imgTag(it.image, it.name, { eager: true }) + "<figcaption>" + it.imageCaption + " " + photoCreditHTML(m) + "</figcaption></figure></section>" +
+      '<section class="chapter reveal" id="foto"><figure class="item-hero-img' + (!isS && it.id !== "sasampiang" ? " item-hero-img--contain" : "") + '">' + imgTag(it.image, it.name, { eager: true }) + "<figcaption>" + it.imageCaption + " " + photoCreditHTML(m) + "</figcaption></figure></section>" +
       chapter("sejarah", "2", "Sejarah dan Asal-usul", para(it.sejarah)) +
       chapter("bentuk", "3", "Bentuk dan Karakteristik", para(it.bentuk)) +
       '<section class="chapter reveal" id="bagian"><div class="chapter__head"><span class="chapter__letter">4</span><h2 class="chapter__title">Bagian-bagian ' + (isS ? "Senjata" : "Pakaian") + '</h2></div><div class="parts">' + it.bagian.map((b) => '<div class="part"><b>' + b[0] + "</b><span>" + b[1] + "</span></div>").join("") + "</div></section>" +
