@@ -403,10 +403,6 @@
     const slidesHTML = HISTORY_SLIDES.map((sl, i) =>
       imgTag(sl.title, sl.alt, { eager: i === 0, cls: "history-slider__slide" + (i === 0 ? " is-active" : "") })
     ).join("");
-    const dotsHTML = '<div class="history-slider__dots" role="tablist" aria-label="Pilih foto silek">' +
-      HISTORY_SLIDES.map((sl, i) =>
-        '<button type="button" class="history-slider__dot' + (i === 0 ? " is-active" : "") + '" data-slide="' + i + '" role="tab" aria-selected="' + (i === 0 ? "true" : "false") + '" aria-label="Foto ' + (i + 1) + ": " + attrEsc(sl.label) + '"></button>'
-      ).join("") + "</div>";
     const first = HISTORY_SLIDES[0];
     return hero({
       bg: S.hero, focus: S.heroFocus, overline: "Warisan Budaya Minangkabau", title: "Silek Minangkabau", subtitle: "Jati Diri, Kekuatan, dan Kehormatan",
@@ -417,7 +413,7 @@
       "<p>Membela diri baru satu sisinya. Lewat silek, seorang anak muda juga ditempa wataknya: belajar disiplin, menguasai emosi, dan mendalami sisi rohani yang bersumber pada falsafah adat Minang.</p>" +
       '<p style="margin-top:24px"><button type="button" class="btn btn--primary" data-open-history>Pelajari Lebih Lanjut ' + ICON.arrow + "</button></p></div>" +
       '<figure class="history-media history-media--slider reveal" style="--d:.15s" data-history-slider>' +
-      slidesHTML + dotsHTML +
+      slidesHTML +
       '<figcaption class="photo-credit"><span data-slide-label>' + first.label + '</span> · <a data-slide-link href="' + S.img(first.title).page + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure></div></div></section>' +
       '<section class="section section--alt"><div class="container">' + sectionHeader("Jelajahi Warisan Silek Minangkabau", "Anda bisa mulai dari mana saja: aliran silek, senjata, atau pakaian pesilat. Setiap topik punya halaman sendiri, lengkap dengan foto asli dan sumber bacaannya.", true, "Ensiklopedia Digital") +
       '<div class="card-grid card-grid--3">' +
@@ -597,7 +593,6 @@
     const box = $("[data-history-slider]");
     if (!box) return;
     const slides = $$(".history-slider__slide", box);
-    const dots = $$(".history-slider__dot", box);
     const labelEl = $("[data-slide-label]", box);
     const linkEl = $("[data-slide-link]", box);
     if (slides.length < 2) return;
@@ -606,26 +601,16 @@
     const show = (next) => {
       idx = (next + slides.length) % slides.length;
       slides.forEach((el, i) => el.classList.toggle("is-active", i === idx));
-      dots.forEach((d, i) => {
-        d.classList.toggle("is-active", i === idx);
-        d.setAttribute("aria-selected", i === idx ? "true" : "false");
-      });
       const meta = HISTORY_SLIDES[idx];
       if (labelEl) labelEl.textContent = meta.label;
       if (linkEl) linkEl.href = S.img(meta.title).page;
     };
     const start = () => {
       stop();
-      timer = setInterval(() => { if (!paused && !document.hidden) show(idx + 1); }, 4500);
+      timer = setInterval(() => { if (!paused && !document.hidden) show(idx + 1); }, 3000);
     };
     const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
 
-    dots.forEach((d) => {
-      d.addEventListener("click", () => {
-        show(Number(d.getAttribute("data-slide")));
-        start();
-      });
-    });
     box.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") paused = true; });
     box.addEventListener("pointerleave", () => { paused = false; });
     start();
