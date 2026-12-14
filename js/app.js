@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Silek Minangkabau: aplikasi halaman (navigasi, pencarian, render halaman, galeri, animasi).
  * Semua konten berasal dari js/data-*.js.
  */
@@ -38,7 +38,8 @@
   function imgTag(title, alt, opts) {
     const o = opts || {};
     const m = S.img(title);
-    return '<img src="' + m.src + '" alt="' + String(alt || "").replace(/"/g, "&quot;") + '"' + (o.eager ? "" : ' loading="lazy"') + ' decoding="async" onerror="this.onerror=null;this.src=\'' + FALLBACK + '\'">';
+    const cls = o.cls ? ' class="' + o.cls + '"' : "";
+    return '<img src="' + m.src + '" alt="' + String(alt || "").replace(/"/g, "&quot;") + '"' + cls + (o.eager ? "" : ' loading="lazy"') + ' decoding="async" onerror="this.onerror=null;this.src=\'' + FALLBACK + '\'">';
   }
   const attrEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const stripTags = (s) => String(s).replace(/<[^>]*>/g, "");
@@ -217,7 +218,7 @@
     idx.push({ title: "Beranda: Sejarah Singkat", badge: "Beranda", url: "index.html#sejarah", desc: "Sekilas riwayat silek Minangkabau dan perannya.", kw: "beranda sejarah silek minangkabau rumah gadang" });
     idx.push({ title: "Silek Minangkabau: Daftar Aliran", badge: "Aliran", url: "silek.html", desc: "Berkenalan dengan aliran Harimau, Tuo, Pauh, Lintau, dan Kumango.", kw: "aliran silek harimau tuo pauh lintau kumango" });
     idx.push({ title: "Senjata Tradisional", badge: "Senjata", url: "senjata.html", desc: S.senjata.map((x) => x.name).join(", "), kw: "senjata tradisional" });
-    idx.push({ title: "Pakaian Silek", badge: "Pakaian", url: "pakaian.html", desc: S.pakaian.map((x) => x.name).join(", "), kw: "pakaian silek pesilat baju hitam celana galembong kain samping sasampiang sisampiang deta" });
+    idx.push({ title: "Pakaian Silek", badge: "Pakaian", url: "pakaian.html", desc: S.pakaian.map((x) => x.name).join(", "), kw: "pakaian silek pesilat baju hitam celana galembong sasampiang sisampiang sesamping kain samping deta" });
     idx.push({ title: "Syekh Abdurrahman al-Khalidi (Syekh Kumango)", badge: "Tokoh", url: "silek-kumango.html#tokoh", desc: "Pendiri Silek Kumango, ulama tarekat dari Nagari Kumango.", kw: "syekh kumango abdurrahman khalidi pendiri tokoh alam basifat surau subarang" });
     idx.push({ title: "Sumber & Lisensi Gambar", badge: "Info", url: "sumber-gambar.html", desc: "Asal setiap foto dan lisensi pemakaiannya.", kw: "sumber gambar lisensi foto wikimedia" });
     S.aliran.forEach((a) => {
@@ -379,8 +380,34 @@
   }
 
   /* ------------------------------------------------------------ halaman: beranda */
+  const HISTORY_SLIDES = [
+    {
+      title: "Beladiri Tradisi Warisa Dunia.jpg",
+      alt: "Dua pesilat melompat di atas kolam dengan masjid dan marawa sebagai latar",
+      label: "Atraksi silek tradisi"
+    },
+    {
+      title: "DSC 5691 - wikimedia2020 deni dahniel silek warisan budaya indonesia.jpg",
+      alt: "Pesilat memperagakan tendangan silek di depan Rumah Gadang",
+      label: "Peragaan silek di nagari"
+    },
+    {
+      title: "DSC 6955 - wikimedia2020 deni dahniel tradisi silek minagkabau.jpg",
+      alt: "Atraksi silek berpasangan di halaman Istano Basa Pagaruyung diiringi pemusik tradisi",
+      label: "Silek tradisi di Istano Basa Pagaruyung"
+    }
+  ];
+
   function pageHome() {
     const counts = { a: S.aliran.length, s: S.senjata.length, p: S.pakaian.length, v: S.aliran.reduce((n, a) => n + a.videos.length, 0) };
+    const slidesHTML = HISTORY_SLIDES.map((sl, i) =>
+      imgTag(sl.title, sl.alt, { eager: i === 0, cls: "history-slider__slide" + (i === 0 ? " is-active" : "") })
+    ).join("");
+    const dotsHTML = '<div class="history-slider__dots" role="tablist" aria-label="Pilih foto silek">' +
+      HISTORY_SLIDES.map((sl, i) =>
+        '<button type="button" class="history-slider__dot' + (i === 0 ? " is-active" : "") + '" data-slide="' + i + '" role="tab" aria-selected="' + (i === 0 ? "true" : "false") + '" aria-label="Foto ' + (i + 1) + ": " + attrEsc(sl.label) + '"></button>'
+      ).join("") + "</div>";
+    const first = HISTORY_SLIDES[0];
     return hero({
       bg: S.hero, focus: S.heroFocus, overline: "Warisan Budaya Minangkabau", title: "Silek Minangkabau", subtitle: "Jati Diri, Kekuatan, dan Kehormatan",
       extra: searchBoxHTML("hero", "Cari karih, galembong, silek harimau...")
@@ -389,12 +416,14 @@
       "<p>Jauh sebelum orang mengenalnya sebagai cabang olahraga, silek sudah diwariskan turun-temurun oleh masyarakat Minangkabau. Usia tradisi bela diri ini mencapai ratusan tahun.</p>" +
       "<p>Membela diri baru satu sisinya. Lewat silek, seorang anak muda juga ditempa wataknya: belajar disiplin, menguasai emosi, dan mendalami sisi rohani yang bersumber pada falsafah adat Minang.</p>" +
       '<p style="margin-top:24px"><button type="button" class="btn btn--primary" data-open-history>Pelajari Lebih Lanjut ' + ICON.arrow + "</button></p></div>" +
-      '<figure class="history-media reveal" style="--d:.15s">' + imgTag("Beladiri Tradisi Warisa Dunia.jpg", "Dua pesilat melompat di atas kolam dengan masjid dan bendera sebagai latar", { eager: true }) + '<figcaption class="photo-credit">Atraksi silek tradisi · <a href="' + S.img("Beladiri Tradisi Warisa Dunia.jpg").page + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure></div></div></section>' +
+      '<figure class="history-media history-media--slider reveal" style="--d:.15s" data-history-slider>' +
+      slidesHTML + dotsHTML +
+      '<figcaption class="photo-credit"><span data-slide-label>' + first.label + '</span> · <a data-slide-link href="' + S.img(first.title).page + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure></div></div></section>' +
       '<section class="section section--alt"><div class="container">' + sectionHeader("Jelajahi Warisan Silek Minangkabau", "Anda bisa mulai dari mana saja: aliran silek, senjata, atau pakaian pesilat. Setiap topik punya halaman sendiri, lengkap dengan foto asli dan sumber bacaannya.", true, "Ensiklopedia Digital") +
       '<div class="card-grid card-grid--3">' +
       exploreCard("silek.html", "Silek Harimau.jpg", "Silek Minangkabau", "Lima Aliran", "Ikuti riwayat, falsafah, dan gerak khas Harimau, Tuo, Pauh, Lintau, serta Kumango, berikut videonya.", "Buka Daftar Aliran", 0) +
       exploreCard("senjata.html", "Keris Wiki.jpg", "Senjata Tradisional", counts.s + " Senjata", "Dari karih dan kurambiak sampai kalewang: kenali bagian-bagiannya, kegunaannya, dan makna yang dibawanya.", "Buka Halaman Senjata", 0.08) +
-      exploreCard("pakaian.html", "Pakaian Silek Harimau Minangkabau untuk kegiatan Olahraga.jpg", "Pakaian Silek", counts.p + " Perlengkapan", "Baju hitam, celana galembong, kain samping, sasampiang, dan deta: apa yang tercatat tentang pakaian para pesilat.", "Buka Halaman Pakaian", 0.16) +
+      exploreCard("pakaian.html", "Pakaian Silek Harimau Minangkabau untuk kegiatan Olahraga.jpg", "Pakaian Silek", counts.p + " Perlengkapan", "Baju hitam, celana galembong, sasampiang, dan deta: apa yang tercatat tentang pakaian para pesilat.", "Buka Halaman Pakaian", 0.16) +
       "</div></div></section>" +
       '<section class="section"><div class="container">' + sectionHeader("Lima Aliran Utama", "Silek punya banyak wajah. Tiap aliran dibentuk oleh tempat tumbuhnya, riwayatnya, dan cara pandang para gurunya.", false, "Silek Minangkabau") +
       '<div class="aliran-strip">' + S.aliran.map((a, i) => '<a class="mini-card reveal" style="--d:' + i * 0.07 + 's" href="' + a.page + '">' + imgTag(a.image, a.name) + '<span class="mini-card__label">' + a.name + "<small>Pelajari &rarr;</small></span></a>").join("") + "</div>" +
@@ -460,7 +489,7 @@
       crumbs: [{ label: "Beranda", href: "index.html" }, { label: isS ? "Senjata" : "Pakaian" }],
       overline: isS ? "Tradisi & Pusaka Bela Diri" : "Pakaian Pesilat",
       title: isS ? "Senjata Tradisional Silek Minangkabau" : "Pakaian Silek Minangkabau",
-      intro: isS ? "Di tangan pesilat, senjata membawa pesan tentang keberanian, kehormatan, dan hati yang teguh." : "Baju hitam, celana galembong, kain samping, sasampiang, dan deta: perlengkapan yang tercatat dalam sumber tentang silek."
+      intro: isS ? "Di tangan pesilat, senjata membawa pesan tentang keberanian, kehormatan, dan hati yang teguh." : "Baju hitam, celana galembong, sasampiang, dan deta: perlengkapan yang tercatat dalam sumber tentang silek."
     }) +
       '<section class="section section--tight"><div class="container"><div class="section-header reveal" style="max-width:820px"><p class="lead">' +
       (isS ? "Ada " + list.length + " senjata yang tercatat berkaitan dengan silek Minangkabau. Buka salah satu kartu untuk membaca asal-usulnya, bentuk dan bagiannya, kegunaannya, kaitannya dengan silek, serta maknanya."
@@ -564,6 +593,44 @@
     update();
   }
 
+  function initHistorySlider() {
+    const box = $("[data-history-slider]");
+    if (!box) return;
+    const slides = $$(".history-slider__slide", box);
+    const dots = $$(".history-slider__dot", box);
+    const labelEl = $("[data-slide-label]", box);
+    const linkEl = $("[data-slide-link]", box);
+    if (slides.length < 2) return;
+
+    let idx = 0, timer = null, paused = false;
+    const show = (next) => {
+      idx = (next + slides.length) % slides.length;
+      slides.forEach((el, i) => el.classList.toggle("is-active", i === idx));
+      dots.forEach((d, i) => {
+        d.classList.toggle("is-active", i === idx);
+        d.setAttribute("aria-selected", i === idx ? "true" : "false");
+      });
+      const meta = HISTORY_SLIDES[idx];
+      if (labelEl) labelEl.textContent = meta.label;
+      if (linkEl) linkEl.href = S.img(meta.title).page;
+    };
+    const start = () => {
+      stop();
+      timer = setInterval(() => { if (!paused && !document.hidden) show(idx + 1); }, 4500);
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    dots.forEach((d) => {
+      d.addEventListener("click", () => {
+        show(Number(d.getAttribute("data-slide")));
+        start();
+      });
+    });
+    box.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") paused = true; });
+    box.addEventListener("pointerleave", () => { paused = false; });
+    start();
+  }
+
   /* ------------------------------------------------------------ boot */
   function boot() {
     const b = document.body, page = b.dataset.page, app = $("#app");
@@ -583,6 +650,7 @@
     bindSearch(document);
     initReveal();
     initToc();
+    initHistorySlider();
     // pastikan lompatan hash (mis. #video) tetap pas setelah render
     if (location.hash && $(location.hash)) setTimeout(() => $(location.hash).scrollIntoView(), 80);
   }

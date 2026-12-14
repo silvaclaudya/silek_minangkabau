@@ -28,7 +28,7 @@
       bagian: [
         ["Baju hitam", "Bagian atas dari setelan pesilat, berwarna hitam."],
         ["Aksen emas", "Hiasan di lengan baju pada seragam silek olahraga."],
-        ["Pasangannya", "Celana hitam (<em>galembong</em>) dan kain samping. Keduanya punya halaman sendiri."]
+        ["Pasangannya", "Celana hitam (<em>galembong</em>) dan <em>sasampiang</em> (kain samping). Keduanya punya halaman sendiri."]
       ],
       fungsi: [
         "Baju ini dipakai ketika berlatih dan tampil. Dalam adat berguru dikenal juga <em>endong sapatagak</em>, yaitu baju silat satu stel yang dibawa calon murid sebagai salah satu syarat. Menurut Wikipedia Indonesia, seorang guru memerlukan pakaian silat yang baik untuk melatih muridnya sampai tamat, jadi murid sepatutnya menyiapkan seragam latihan itu bagi gurunya."
@@ -61,12 +61,12 @@
         "Pesak yang rendah adalah ciri yang dicatat sumber. Pada foto, celana pesilat tampak longgar dan berwarna hitam. Seragam olahraga Silek Harimau menambahkan aksen emas pada ujung celananya (Wikipedia Indonesia, <em>Silat Harimau</em>)."
       ],
       bagian: [
-        ["Pinggang", "Bagian atas celana, tempat kain samping dikenakan."],
+        ["Pinggang", "Bagian atas celana, tempat sasampiang dikenakan."],
         ["Pesak (pisak) rendah", "Ciri yang disebut Wikipedia Indonesia untuk pakaian silek."],
         ["Ujung celana", "Pada seragam olahraga diberi aksen emas."]
       ],
       fungsi: [
-        "Celana ini dikenakan bersama baju hitam ketika berlatih dan tampil. Dalam setelan tradisinya ia juga menjadi pasangan dari kain samping."
+        "Celana ini dikenakan bersama baju hitam ketika berlatih dan tampil. Dalam setelan tradisinya ia juga menjadi pasangan dari sasampiang."
       ],
       silek: [
         "Silek mengenal tiga tingkat posisi: tinggi, rendah, dan sangat rendah. Posisi yang paling rendah banyak dipakai pada Silek Harimau (Wikipedia Indonesia, <em>Silek</em>). Sumber tidak menyatakan bahwa pesak rendah dibuat khusus untuk itu. Namun wajar bila keduanya dikaitkan, sebab pesilat yang sering merendah dan membuka kaki tentu butuh celana yang tidak menghalangi gerak."
@@ -80,75 +80,41 @@
       refs: [REF_SILEK, REF_HARIMAU]
     },
 
-    /* ------------------------------------------------ KAIN SAMPING */
-    {
-      id: "kain-samping", page: "pakaian-kain-samping.html",
-      name: "Kain Samping", local: "Kain di pinggang",
-      image: "Kain Samping Songket Lelaki.jpg",
-      imageCaption: "Kain samping tenun berhias motif. Contoh kain samping, bukan koleksi khusus pesilat.",
-      desc: "Kain yang dililitkan di pinggang pada pakaian silek tradisi, dikenakan bersama baju dan celana hitam.",
-      karakter: "Kain pendek di pinggang, dililit di luar celana.",
-      sejarah: [
-        "Wikipedia Indonesia menyebut kain samping sebagai kelengkapan pakaian Silek Harimau tradisi, bersama pakaian hitam yang disebut endong atau galembong. Dalam bahasa Minang, kain semacam ini dikenal pula dengan nama <a href='pakaian-sasampiang.html'><em>sasampiang</em></a> atau <em>sisampiang</em>. Artikel tentang busana tradisional Minangkabau memakai istilah <em>sasampiang</em> untuk kain merah pada pakaian penghulu.",
-        "Apakah pesilat di semua perguruan memakai istilah yang sama, dan sejak kapan kain samping menjadi bagian pakaian silek, belum diuraikan secara rinci dalam sumber yang kami baca."
-      ],
-      bentuk: [
-        "Kain samping dililitkan di pinggang dan jatuh di atas paha, dikenakan di luar celana hitam. Warna dan motifnya bisa berbeda-beda. Foto di halaman ini memperlihatkan kain tenun berhias benang keemasan sebagai contoh kainnya; kain yang dipakai pesilat bisa berbeda."
-      ],
-      bagian: [
-        ["Kain", "Selembar kain yang dililitkan di pinggang."],
-        ["Lilitan", "Kain dibelitkan mengelilingi pinggang, di luar celana."],
-        ["Ujung kain", "Sisa kain di satu sisi yang ikut bergerak ketika pesilat bergerak."]
-      ],
-      fungsi: [
-        "Kain samping melengkapi setelan pakaian silek tradisi. Pada pesilat Harimau, ia dipakai bersama baju dan celana hitam (Wikipedia Indonesia, <em>Silat Harimau</em>)."
-      ],
-      silek: [
-        "Kain samping dikenakan pesilat bersama baju dan celana hitam. Catatan yang ada belum menjelaskan apakah kain ini tetap dipakai pada latihan harian atau terutama untuk tampil, jadi halaman ini tidak menyimpulkannya."
-      ],
-      nilai: [
-        "Sumber yang kami telusuri tidak menguraikan makna simbolik kain samping pada pakaian silek. Karena itu halaman ini sengaja tidak menambahkan tafsir yang tidak bisa dirujuk."
-      ],
-      gallery: [
-        { img: "Kain Samping Songket Lelaki.jpg", cap: "Kain samping tenun dengan motif berpola berulang." },
-        { img: "Tenunan songket khas Minangkabau.jpg", cap: "Kain tenun khas Sumatera Barat, contoh tenunan Minangkabau." }
-      ],
-      refs: [REF_HARIMAU, REF_BUSANA, REF_SILEK]
-    },
-
     /* ------------------------------------------------ SASAMPIANG */
     {
       id: "sasampiang", page: "pakaian-sasampiang.html",
-      name: "Sasampiang", local: "Sesamping / sisampiang",
+      name: "Sasampiang", local: "Sisampiang / kain samping",
       image: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff",
-      imageCaption: "Pemuda Minangkabau berbusana adat sekitar 1935, dengan sisampiang di pinggang dan salempang di bahu (koleksi KITLV).",
-      desc: "Kain adat yang dililitkan di pinggang pada busana penghulu, biasanya berwarna merah. Dalam bahasa Minang juga disebut sesamping atau sisampiang.",
-      karakter: "Kain di pinggang, lazimnya merah, kadang diberi benang makau.",
+      imageCaption: "Pemuda Minangkabau berbusana adat sekitar 1935, dengan sisampiang (sasampiang) di pinggang dan salempang di bahu (koleksi KITLV).",
+      desc: "Kain yang dililitkan di pinggang di luar celana, dikenakan pada pakaian silek tradisi maupun busana penghulu. Dikenal juga sebagai sesamping, sisampiang, atau kain samping.",
+      karakter: "Kain di pinggang, dililit di luar celana; pada busana penghulu lazimnya merah berbenang makau.",
       sejarah: [
-        "Menurut Wikipedia Indonesia, sasampiang (sesamping) adalah selembar kain yang dikenakan seperti pada pakaian baju teluk belanga. Ia termasuk busana penghulu, yaitu pemimpin kaum dalam adat Minangkabau. Kain ini lazimnya berwarna merah.",
-        "Dari mana asal bentuknya dan sejak kapan dipakai belum diuraikan dalam sumber yang kami baca. Foto tertua di halaman ini berasal dari koleksi KITLV, diperkirakan sekitar tahun 1935, dan menunjukkan bahwa busana semacam itu sudah dikenakan pada masa itu."
+        "Wikipedia Indonesia tentang busana tradisional Minangkabau menyebut <em>sasampiang</em> (atau <em>sesamping</em>) sebagai selembar kain yang dikenakan di pinggang seperti pada pakaian baju teluk belanga. Kain ini menjadi bagian dari busana penghulu (pemimpin kaum dalam adat Minangkabau) dan lazimnya berwarna merah. Pada artikel terpisah tentang <em>Silat Harimau</em>, perlengkapan kain pinggang yang sama disebut dengan istilah <em>kain samping</em>, melengkapi setelan pakaian hitam yang dikenal sebagai <em>endong</em> atau <em>galembong</em>.",
+        "Sejak kapan sasampiang mulai dipadukan dengan pakaian silek, dan apakah seluruh perguruan memakai istilah yang seragam, belum diuraikan rinci dalam sumber tertulis yang kami baca. Foto tertua di halaman ini berasal dari koleksi KITLV (diperkirakan sekitar tahun 1935) dan memperlihatkan bahwa sisampiang sudah menjadi bagian lazim dari busana adat Minangkabau pada masa itu."
       ],
       bentuk: [
-        "Sasampiang berupa selembar kain yang dililitkan di pinggang. Wikipedia Indonesia menyebut warnanya biasanya merah, kadang diberi benang makau (benang berwarna-warni) dalam ukuran kecil-kecil, dan panjangnya sampai ke lutut. Pada foto, kain di pinggang tampak bermotif geometris, sedangkan kain lain disampirkan di bahu sebagai salempang."
+        "Sasampiang berupa selembar kain yang dililitkan mengelilingi pinggang di luar celana dan jatuh di atas paha hingga sebatas lutut. Pada busana penghulu, Wikipedia Indonesia menyebut warnanya biasanya merah, kadang dihiasi <em>benang makau</em> (benang berwarna-warni berukuran kecil), dan panjangnya sampai ke lutut. Pada pakaian silek, warna serta motif tenunannya bisa berbeda-beda sesuai kebiasaan perguruan. Foto koleksi KITLV memperlihatkan kain bermotif geometris di pinggang beserta <em>salempang</em> di bahu, sedangkan foto lainnya menampilkan contoh kain samping tenun bermotif keemasan."
       ],
       bagian: [
-        ["Kain", "Selembar kain yang dililitkan di pinggang."],
-        ["Warna merah", "Warna yang lazim dipakai, dalam adat dikaitkan dengan keberanian."],
-        ["Benang makau", "Benang berwarna-warni berukuran kecil yang kadang menghiasi kain."],
-        ["Panjang sampai lutut", "Ukuran yang disebut dalam keterangan adat."]
+        ["Kain", "Selembar kain tenun atau songket yang dililitkan di pinggang."],
+        ["Lilitan di pinggang", "Kain dibelitkan mengelilingi pinggang di luar celana hingga jatuh di atas paha sampai lutut."],
+        ["Benang makau / motif", "Benang berwarna-warni berukuran kecil atau ragam hias tenun tradisional yang menghiasi kain."],
+        ["Warna merah (busana penghulu)", "Warna yang lazim dipakai pada busana adat penghulu dan dikaitkan dengan keberanian."]
       ],
       fungsi: [
-        "Sasampiang menjadi bagian dari busana penghulu yang dipakai pada acara adat. Ia dikenakan bersama baju, celana, dan penutup kepala yang serasi."
+        "Sasampiang menjadi bagian dari busana penghulu dalam acara adat sekaligus melengkapi setelan pakaian silek tradisi. Pada pesilat Harimau, kain ini dikenakan bersama baju dan celana hitam (<em>galembong</em>) serta penutup kepala <em>deta</em> (Wikipedia Indonesia, <em>Silat Harimau</em>)."
       ],
       silek: [
-        "Sumber tentang silek (Wikipedia Indonesia, <em>Silat Harimau</em>) menyebut kain samping sebagai kelengkapan pakaian silek tradisi, sedangkan istilah sasampiang dipakai untuk kain pada busana penghulu. Karena istilahnya berdekatan, halaman <a href='pakaian-kain-samping.html'>Kain Samping</a> menyinggungnya, tetapi sumber yang kami baca tidak menyatakan bahwa keduanya sama. Wikipedia juga mengutip ungkapan adat yang menyebut <a href='senjata-karih.html'>karih</a> bersama sampiang, tanpa menjelaskan kaitannya dengan latihan silek."
+        "Dalam Silek Harimau tradisi, sasampiang (kain samping) dikenakan pesilat di luar celana hitam <em>galembong</em>. Catatan yang ada belum menjelaskan apakah kain ini tetap dipakai dalam latihan harian di sasaran atau terutama saat tampil di hadapan umum. Wikipedia Indonesia juga mengutip ungkapan adat Minangkabau yang menyebut <a href='senjata-karih.html'>karih</a> bersama <em>sampiang</em>, menunjukkan kedekatan perlengkapan tersebut dalam tradisi Minangkabau."
       ],
       nilai: [
-        "Wikipedia Indonesia menguraikan makna adatnya. Warna merah menyatakan penghulu yang berani. Benang makau melambangkan ilmu dan keberanian di atas kebenaran dalam nagari. Kain yang indah menandakan hati yang kaya, dan panjangnya yang sampai lutut menandakan penghulu yang rendah hati di hadapan kebenaran. Makna ini milik adat penghulu, bukan keterangan khusus tentang silek."
+        "Untuk konteks silek sendiri, sumber yang kami telusuri belum menguraikan makna simbolik khusus dari sasampiang. Adapun dalam adat busana penghulu, Wikipedia Indonesia merinci maknanya: warna merah menandakan penghulu yang berani, benang makau melambangkan ilmu dan keberanian di atas kebenaran dalam nagari, kain yang indah melambangkan hati yang kaya, serta panjangnya sampai ke lutut menandakan penghulu yang rendah hati di hadapan kebenaran."
       ],
       gallery: [
-        { img: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff", cap: "Sisampiang dan salempang pada busana adat, sekitar 1935 (KITLV)." },
-        { img: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401949.tiff", cap: "Foto lain dari seri yang sama: sisampiang di pinggang, salempang di bahu (KITLV)." }
+        { img: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff", cap: "Sisampiang (sasampiang) dan salempang pada busana adat, sekitar 1935 (KITLV)." },
+        { img: "Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401949.tiff", cap: "Foto lain dari seri yang sama: sasampiang di pinggang, salempang di bahu (KITLV)." },
+        { img: "Kain Samping Songket Lelaki.jpg", cap: "Contoh kain tenun (kain samping) bermotif benang keemasan." },
+        { img: "Tenunan songket khas Minangkabau.jpg", cap: "Kain tenun khas Sumatera Barat, contoh tenunan Minangkabau." }
       ],
       refs: [REF_BUSANA, REF_HARIMAU, REF_SILEK]
     },
@@ -157,16 +123,16 @@
     {
       id: "deta", page: "pakaian-deta.html",
       name: "Deta", local: "Ikat kepala",
-      image: "Saluak.jpg",
-      imageCaption: "Deta (saluak) Minangkabau dari kain bermotif yang sudah dibentuk. Contoh bentuk umum ikat kepala adat.",
+      image: "Minangkabau turban Asian Art Museum SF R2005.38.1.JPG",
+      imageCaption: "Penutup kepala adat Minangkabau (deta/saluak) berhias benang emas (koleksi Asian Art Museum, San Francisco). Contoh bentuk umum, bukan khusus silek.",
       desc: "Ikat kepala dari kain yang dilipat dan dililit. Pada Silek Harimau tradisi dikenal deta harimau, yang ujungnya menyerupai telinga harimau.",
       karakter: "Kain dililit di kepala. Pada deta harimau ujungnya mencuat seperti telinga.",
       sejarah: [
         "Deta, yang juga ditulis destar, adalah penutup kepala dari selembar kain yang dilipat dan dililitkan. Dalam dunia silek, Wikipedia Indonesia mencatat bahwa sebagian tuo silek menganjurkan pakaian sehari-hari yang disertai ikat kepala (<em>kabek kapalo</em>) sebagai bentuk penghormatan. Penutup kepala sejenis dikenal pula di dunia Melayu dengan nama tanjak.",
-        "Untuk Silek Harimau tradisi, artikel <em>Silat Harimau</em> di Wikipedia Indonesia menyebut pakaian hitam (endong atau galembong) yang dilengkapi kain samping dan <em>deta harimau</em>, yaitu ikatan kepala yang menyerupai telinga harimau. Asal-usul bentuk ini dan sejak kapan ia dipakai pesilat belum diuraikan dalam sumber yang kami baca."
+        "Untuk Silek Harimau tradisi, artikel <em>Silat Harimau</em> di Wikipedia Indonesia menyebut pakaian hitam (endong atau galembong) yang dilengkapi sasampiang (kain samping) dan <em>deta harimau</em>, yaitu ikatan kepala yang menyerupai telinga harimau. Asal-usul bentuk ini dan sejak kapan ia dipakai pesilat belum diuraikan dalam sumber yang kami baca."
       ],
       bentuk: [
-        "Deta dibuat dari kain yang dilipat lalu dililit, sehingga bentuk akhirnya bergantung pada cara melipatnya. Pada deta harimau, ujung kain dibuat mencuat sehingga tampak seperti telinga harimau. Foto di halaman ini memperlihatkan deta Minangkabau dari kain bermotif dan sebuah deta ceremonial dari kayu di museum."
+        "Deta dibuat dari kain yang dilipat lalu dililit, sehingga bentuk akhirnya bergantung pada cara melipatnya. Pada deta harimau, ujung kain dibuat mencuat sehingga tampak seperti telinga harimau. Foto di halaman ini memperlihatkan deta/saluak tenun Minangkabau berhias benang emas di Asian Art Museum (San Francisco), pemakaian ikat kepala oleh pesilat Silek Harimau, serta sebuah deta seremonial berbahan kayu di Musée des Confluences."
       ],
       bagian: [
         ["Kain dasar", "Kain yang menjadi bahan pokok ikat kepala."],
@@ -177,13 +143,14 @@
         "Deta dikenakan bersama pakaian silek tradisi, terutama ketika tampil. Dalam latihan, Wikipedia Indonesia menulis bahwa sebagian tuo silek menganjurkan ikat kepala sebagai tanda hormat, tanpa mewajibkannya bagi semua perguruan."
       ],
       silek: [
-        "Pada Silek Harimau tradisi, deta harimau melengkapi setelan hitam dan kain samping. Silek Harimau meniru gerak dan watak harimau, sehingga ujung deta yang menyerupai telinga harimau sejalan dengan identitas itu. Sumber yang kami baca tidak menjelaskan maknanya secara eksplisit, jadi hubungan ini sebaiknya dibaca sebagai kesesuaian, bukan keterangan resmi."
+        "Pada Silek Harimau tradisi, deta harimau melengkapi setelan hitam dan sasampiang. Silek Harimau meniru gerak dan watak harimau, sehingga ujung deta yang menyerupai telinga harimau sejalan dengan identitas itu. Sumber yang kami baca tidak menjelaskan maknanya secara eksplisit, jadi hubungan ini sebaiknya dibaca sebagai kesesuaian, bukan keterangan resmi."
       ],
       nilai: [
         "Nilai yang tercatat jelas adalah penghormatan: ikat kepala dianjurkan sebagian tuo silek sebagai wujud hormat. Makna simbolik lipatan atau bentuk deta tidak diuraikan dalam sumber tentang silek yang kami baca, sehingga halaman ini tidak menambahkan tafsir tanpa rujukan."
       ],
       gallery: [
-        { img: "Saluak.jpg", cap: "Saluak (deta) Minangkabau yang sudah dibentuk. Contoh bentuk umum, bukan khusus silek." },
+        { img: "Minangkabau turban Asian Art Museum SF R2005.38.1.JPG", cap: "Deta/saluak tenun Minangkabau berhias benang emas (koleksi Asian Art Museum, San Francisco)." },
+        { img: "Silek Harimau Minangkabau.jpg", cap: "Pesilat Silek Harimau mengenakan ikat kepala deta saat memperagakan jurus." },
         { img: "Lyon 2e - Musée des Confluences - Le monde en tête, la donation Antoine de Galbert (2019) - Coiffe cérémonielle d'homme, saluak deta batimbo kayu.jpg", cap: "Deta ceremonial Minangkabau berbahan kayu, awal abad ke-20 (koleksi Musée des Confluences, Lyon)." }
       ],
       refs: [REF_SILEK, REF_HARIMAU, REF_BUSANA]

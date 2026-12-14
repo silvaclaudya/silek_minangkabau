@@ -88,7 +88,7 @@
           "Untuk kaki ada <strong>sipak</strong> (sepakan), hantaman lutut, sepakan ke belakang dengan tumit, <strong>sapuan</strong>, serta <strong>baliang</strong> atau tendangan memutar."
         ]},
         { h: "Pakaian pesilat", p: [
-          "Pada silek tradisi, pesilat harimau mengenakan pakaian hitam longgar yang disebut <em>endong</em> atau <em>galembong</em>, dilengkapi kain samping serta <a href=\"pakaian-deta.html\"><em>deta harimau</em></a>, ikat kepala yang ujungnya menyerupai telinga harimau. Versi olahraganya memakai baju hitam beraksen emas di lengan dan ujung celana. Potongan celana yang lapang membuat pesilat leluasa memasang kuda-kuda rendah dan melepaskan tendangan memutar."
+          "Pada silek tradisi, pesilat harimau mengenakan pakaian hitam longgar yang disebut <em>endong</em> atau <em>galembong</em>, dilengkapi sasampiang (kain samping) serta <a href=\"pakaian-deta.html\"><em>deta harimau</em></a>, ikat kepala yang ujungnya menyerupai telinga harimau. Versi olahraganya memakai baju hitam beraksen emas di lengan dan ujung celana. Potongan celana yang lapang membuat pesilat leluasa memasang kuda-kuda rendah dan melepaskan tendangan memutar."
         ]}
       ],
       teknik: [
@@ -210,7 +210,7 @@
       ],
       gallery: [
         { img: "SILEK TUO.jpg", cap: "Saling mengunci di pematang sawah." },
-        { img: "Basilek.jpg", cap: "Berlatih basilek (bersilek) berpasangan, berbusana hitam dengan kain samping." },
+        { img: "Basilek.jpg", cap: "Berlatih basilek (bersilek) berpasangan, berbusana hitam dengan sasampiang." },
         { img: "Basilek3.jpg", cap: "Ujung sebuah kuncian: lawan dibawa jatuh dalam satu rangkaian gerak." },
         { img: "Beladiri Tradisi Warisa Dunia.jpg", cap: "Berlaga di tepi kolam dengan masjid sebagai latar (dokumentasi silek tradisi umum)." },
         { img: "DSC 6955 - wikimedia2020 deni dahniel tradisi silek minagkabau.jpg", cap: "Atraksi di halaman Rumah Gadang (dokumentasi silek tradisi umum)." }

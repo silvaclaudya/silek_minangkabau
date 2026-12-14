@@ -48,7 +48,7 @@ window.SILEK = window.SILEK || {};
     ["Sword (Klewang) MET 36.25.1395 001 Mar2017.jpg", "CC0"],
     ["Tombak berburu 05.jpg", "CC BY-SA 4.0"],
     ["Tombak 2.jpg", "CC BY 4.0"],
-    ["Saluak.jpg", "CC BY-SA 4.0"],
+    ["Minangkabau turban Asian Art Museum SF R2005.38.1.JPG", "CC BY-SA 3.0", "minangkabau_turban_asian_art_museum.jpg"],
     ["Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401948.tiff", "CC BY 4.0", "sisampiang_kitlv_1401948.jpg"],
     ["Minangkabau man in sisampiang en salempang op Sumatra 's Westkust, KITLV 1401949.tiff", "CC BY 4.0", "sisampiang_kitlv_1401949.jpg"],
     ["Lyon 2e - Musée des Confluences - Le monde en tête, la donation Antoine de Galbert (2019) - Coiffe cérémonielle d'homme, saluak deta batimbo kayu.jpg", "CC0"],
